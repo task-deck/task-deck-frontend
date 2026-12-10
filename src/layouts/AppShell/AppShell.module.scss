@@ -1,0 +1,85 @@
+/**
+------------------------------------------------------
+styles specific to the AppShell layout
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+Mobile first: one column below breakpoints.lg, nav column from lg up.
+------------------------------------------------------
+**/
+
+@use '../../styles/breakpoints' as *;
+
+.shell {
+  min-height: 100dvh;
+  background: var(--bg);
+
+  @include up(lg) {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr); // layout.sidebarWidth
+  }
+}
+
+// Visually hidden until focused with the keyboard.
+.skipLink {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 50;
+  padding: 0.55rem 0.85rem; // commonSpacing.padding.control
+  color: var(--text);
+  background: var(--bg-elevated);
+  border-radius: 3px; // radius.lg
+  box-shadow: var(--focus);
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+// Opens the drawer from the header.
+.menuButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px; // touchTarget
+  height: 44px;
+  margin-left: -0.5rem;
+  padding: 0;
+  color: var(--text);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 3px; // radius.lg
+
+  @include can-hover {
+    &:hover {
+      background: var(--bg-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+
+  @include up(lg) {
+    display: none;
+  }
+}
+
+/* ---------- Header and page content ---------- */
+.content {
+  min-width: 0;
+}
+
+.main {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem) max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-right))
+    max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-bottom))
+    max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-left));
+
+  &:focus {
+    outline: none;
+  }
+}

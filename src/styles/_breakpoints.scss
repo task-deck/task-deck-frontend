@@ -1,0 +1,82 @@
+/**
+------------------------------------------------------
+Responsive mixins: viewport breakpoints, container breakpoints and input type
+Values mirror breakpoints, containerBreakpoints and touchTarget in src/constants/styles.ts
+Write base styles for the smallest size, then add `up` overrides (mobile first).
+Pages use `up` / `down`; shared components use `container-up` / `container-down`.
+------------------------------------------------------
+**/
+
+@use 'sass:map';
+
+$breakpoints: (
+  sm: 30rem,
+  md: 48rem,
+  lg: 64rem,
+  xl: 80rem,
+  2xl: 96rem,
+);
+
+$container-breakpoints: (
+  sm: 24rem,
+  md: 40rem,
+  lg: 56rem,
+);
+
+$touch-target: 44px;
+
+@function -get($map, $name) {
+  @if not map.has-key($map, $name) {
+    @error 'Unknown breakpoint `#{$name}`. Use one of: #{map.keys($map)}.';
+  }
+  @return map.get($map, $name);
+}
+
+// ---------- Viewport (page layout) ----------
+@mixin up($name) {
+  @media (width >= #{-get($breakpoints, $name)}) {
+    @content;
+  }
+}
+
+@mixin down($name) {
+  @media (width < #{-get($breakpoints, $name)}) {
+    @content;
+  }
+}
+
+// ---------- Container (shared components) ----------
+// Makes this element a size container for its descendants.
+@mixin container($name: null) {
+  container-type: inline-size;
+  @if $name {
+    container-name: $name;
+  }
+}
+
+@mixin container-up($size, $name: null) {
+  @container #{$name} (width >= #{-get($container-breakpoints, $size)}) {
+    @content;
+  }
+}
+
+@mixin container-down($size, $name: null) {
+  @container #{$name} (width < #{-get($container-breakpoints, $size)}) {
+    @content;
+  }
+}
+
+// ---------- Input type ----------
+// Wrap :hover rules so they only apply on devices that can hover and don't stick after a tap.
+@mixin can-hover {
+  @media (hover: hover) {
+    @content;
+  }
+}
+
+// Larger tap targets on touch screens.
+@mixin touch-target {
+  @media (pointer: coarse) {
+    min-height: $touch-target;
+  }
+}

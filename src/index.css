@@ -1,0 +1,36 @@
+/* Theme colors (--text, --bg, ...) are set on :root by applyTheme (src/utils/applyTheme.ts). */
+:root {
+  /* body / UI */
+  --font: 'Avenir Next', Avenir, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* headings, brand, big numbers */
+  --font-display: 'Avenir Next Condensed', 'Avenir Next', Avenir, 'Helvetica Neue', sans-serif;
+  /* IDs, timestamps, meta */
+  --mono: 'IBM Plex Mono', 'SF Mono', Menlo, Consolas, monospace;
+
+  /* 87.5% = 14px at the default 16px, but follows the user's browser font size */
+  font: 87.5%/1.45 var(--font);
+  letter-spacing: 0.005em;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* below breakpoints.sm: 13.5px at the default 16px */
+  @media (width < 30rem) {
+    font-size: 84.375%;
+  }
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}

@@ -1,0 +1,98 @@
+/**
+------------------------------------------------------
+styles specific to the Button component
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+------------------------------------------------------
+**/
+
+@use '../../styles/breakpoints' as *;
+
+.button {
+  @include touch-target;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem; // commonSpacing.gap.md
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  font-size: 0.857rem; // 12px against the 14px root
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 3px; // radius.lg
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+
+  // Loading also sets disabled, but keeps the variant colors (see .loading)
+  &:disabled:not(.loading) {
+    cursor: not-allowed;
+    color: var(--text-muted);
+    background: var(--bg-muted);
+    border-color: var(--border);
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+/* ---------- Variants ---------- */
+.primary {
+  color: #fff; // staticColors.white
+  background: var(--accent);
+  border-color: var(--accent);
+
+  @include can-hover {
+    &:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+  }
+}
+
+.secondary {
+  color: var(--text);
+  background: var(--bg-elevated);
+  border-color: var(--border-control);
+
+  @include can-hover {
+    &:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--text-secondary);
+    }
+  }
+}
+
+/* ---------- Modifiers ---------- */
+.fullWidth {
+  width: 100%;
+}
+
+/* ---------- Loading ---------- */
+.loading {
+  cursor: progress;
+}
+
+.spinner {
+  animation: spin 800ms linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 2400ms;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

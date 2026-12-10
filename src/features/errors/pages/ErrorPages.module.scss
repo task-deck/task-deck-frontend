@@ -1,0 +1,13 @@
+/**
+------------------------------------------------------
+styles shared by NotFoundPage and ErrorPage
+------------------------------------------------------
+**/
+
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 1rem;
+  box-sizing: border-box;
+}

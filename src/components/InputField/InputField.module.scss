@@ -1,0 +1,60 @@
+/**
+------------------------------------------------------
+styles specific to the InputField component
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+Label, helper text and error text styles come from the Typography component
+------------------------------------------------------
+**/
+
+@use '../../styles/breakpoints' as *;
+@use '../../styles/control' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem; // commonSpacing.gap.md
+}
+
+.toggle {
+  @include touch-target;
+  align-self: flex-end;
+  padding: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--link);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 2px; // radius.sm
+
+  @include can-hover {
+    &:hover:not(:disabled) {
+      color: var(--link-hover);
+      text-decoration: underline;
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--text-muted);
+  }
+}
+
+.required {
+  margin-left: 0.3rem;
+  font-weight: 600; // .req
+  color: var(--danger);
+}
+
+.input {
+  @include control;
+
+  &::placeholder {
+    color: var(--text-muted);
+  }
+}

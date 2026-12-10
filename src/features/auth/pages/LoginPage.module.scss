@@ -1,0 +1,43 @@
+/**
+------------------------------------------------------
+styles specific to the LoginPage
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+Font sizes are fluid: clamp(min, rem + vw, max) so they stay zoomable.
+------------------------------------------------------
+**/
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 0.85rem + 0.5vw, 1.35rem);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem; // commonSpacing.gap.xs
+  margin-bottom: 0.5rem;
+
+  // Doubled class so these win over the Typography variant sizes
+  .workspace.workspace {
+    font-size: clamp(0.66rem, 0.6rem + 0.2vw, 0.8rem);
+  }
+
+  .title.title {
+    font-size: clamp(1.65rem, 1.3rem + 1.2vw, 2.4rem);
+  }
+
+  .lead.lead {
+    font-size: clamp(0.92rem, 0.85rem + 0.25vw, 1.1rem);
+  }
+}
+
+.form input {
+  padding-block: 0.75rem;
+  font-size: clamp(1rem, 0.95rem + 0.2vw, 1.1rem); // ≥16px on phones stops iOS zoom-on-focus
+}
+
+.submit.submit {
+  padding-block: 0.8rem;
+  font-size: clamp(0.92rem, 0.88rem + 0.2vw, 1.05rem);
+}

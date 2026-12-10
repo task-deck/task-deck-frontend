@@ -1,0 +1,258 @@
+/**
+------------------------------------------------------
+styles specific to the LeftNav component
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+Text styles come from the Typography component
+Mobile first: drawer below breakpoints.lg, sticky column from lg up. The nav is
+page layout, so it uses viewport breakpoints.
+------------------------------------------------------
+**/
+
+@use '../../styles/breakpoints' as *;
+
+/* ---------- Drawer overlay (below lg) ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(28, 31, 38, 0.5); // staticColors.drawerOverlay
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 200ms ease,
+    visibility 200ms;
+
+  @include up(lg) {
+    display: none;
+  }
+}
+
+.overlayVisible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---------- Container: drawer below lg, sticky column from lg ---------- */
+.nav {
+  position: fixed;
+  inset-block: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: min(232px, 85vw); // layout.sidebarWidth
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: border-box;
+  overflow-y: auto;
+  color: var(--sidebar-text);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  // Hidden drawers are also invisible, so their links are skipped by Tab and screen readers.
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition:
+    transform 200ms ease,
+    visibility 200ms;
+
+  @include up(lg) {
+    position: sticky;
+    top: 0;
+    width: auto;
+    height: 100dvh;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+}
+
+.navOpen {
+  visibility: visible;
+  transform: none;
+  // Visible at once, not after the transition: the close button takes focus on open.
+  transition:
+    transform 200ms ease,
+    visibility 0s;
+}
+
+/* ---------- Brand ---------- */
+.brand {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.65rem; // commonSpacing.gap.lg
+  box-sizing: border-box;
+  min-height: 4rem; // Lines up with the AppHeader
+  padding: 0 0.5rem 0 max(0.85rem, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--sidebar-border);
+
+  @include up(lg) {
+    padding-right: 0.85rem;
+  }
+}
+
+.logo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  box-sizing: border-box;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 2px; // radius.sm
+}
+
+.brandText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--sidebar-active);
+}
+
+.muted {
+  color: var(--sidebar-muted);
+}
+
+.closeButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px; // touchTarget
+  height: 44px;
+  padding: 0;
+  color: var(--sidebar-active);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 3px; // radius.lg
+
+  @include can-hover {
+    &:hover {
+      background: var(--sidebar-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+
+  @include up(lg) {
+    display: none;
+  }
+}
+
+/* ---------- Links ---------- */
+.links {
+  flex: 1 0 auto;
+  padding: 0.75rem 0;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  @include touch-target;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem; // commonSpacing.gap.lg
+  box-sizing: border-box;
+  padding: 0.6rem 1rem 0.6rem max(0.85rem, env(safe-area-inset-left));
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+
+  // 0.86rem at 1024px → 0.95rem at 1920px. The rem part keeps it zoomable.
+  @include up(lg) {
+    font-size: clamp(0.86rem, 0.78rem + 0.1vw, 0.95rem);
+  }
+
+  @include can-hover {
+    &:hover {
+      color: var(--sidebar-active);
+      background: var(--sidebar-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.linkLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linkActive {
+  font-weight: 700;
+  color: var(--sidebar-active);
+  background: var(--sidebar-hover);
+  border-left-color: var(--accent);
+
+  svg {
+    color: var(--accent);
+  }
+}
+
+/* ---------- Workspace and user ---------- */
+.footer {
+  flex-shrink: 0;
+  padding: 0 0.85rem;
+  border-top: 1px solid var(--sidebar-border);
+}
+
+.footerRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem 0;
+}
+
+.user {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.65rem; // commonSpacing.gap.lg
+  border-top: 1px solid var(--sidebar-border);
+}
+
+.avatar {
+  width: 2rem;
+  height: 2rem;
+  color: var(--sidebar-active);
+  background: var(--sidebar-hover);
+  border-color: var(--sidebar-border);
+}
+
+.userText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.strong {
+  color: var(--sidebar-active);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav,
+  .overlay {
+    transition: none;
+  }
+}

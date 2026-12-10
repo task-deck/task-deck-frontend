@@ -1,0 +1,403 @@
+---
+sidebar_position: 1
+title: Role-based access to modules
+description: How we decide which modules a signed-in user can see and use, with the backend as the source of truth.
+---
+
+# Role-based access to modules
+
+**Status:** Proposal · **Applies to:** backend API, web app (`src/`)
+
+## 1. The problem
+
+Customers sign in with different roles. Each role should see only some of the
+modules (Overview, Automations, Run History, Analytics, Reports, Schedules,
+Health, Service status, Account). Some roles see all of them, others only a few.
+
+Today every signed-in user sees every link in
+`src/layouts/AppShell/navItems.ts`, and the only route guard
+(`src/routes/_app/route.tsx`) checks that _someone_ is signed in, not _who_.
+
+## 2. The short answer
+
+The idea of "the backend decides, the frontend shows only what it's told" is
+right, and it's what most production apps do. The one thing to add is this:
+
+> **Hiding a module in the UI is for UX. It is not security.**
+> Every API endpoint behind a module must check the permission again on the
+> server. Someone can always call the API directly or edit the JavaScript in
+> their browser.
+
+So the design has three parts:
+
+1. **Backend owns the rules.** Roles, modules and the links between them live in
+   the database. Nothing about "which role sees what" is hardcoded in the
+   frontend.
+2. **Backend tells the frontend what the user can do.** After login, the API
+   returns the user's effective **permissions** (for example `reports:view`).
+3. **Both sides enforce.** The frontend filters the nav, guards routes and hides
+   buttons. The backend rejects any request without the matching permission
+   (`403 Forbidden`).
+
+```text
+┌──────────┐  login   ┌──────────────────────────────┐
+│  Web app │ ───────▶ │  Auth API                    │
+│          │ ◀─────── │  returns tokens              │
+│          │          └──────────────────────────────┘
+│          │  GET /me ┌──────────────────────────────┐   user_roles
+│          │ ───────▶ │  Resolve user → roles →      │──▶ role_permissions
+│          │ ◀─────── │  permissions (+ tenant plan) │   tenant_modules
+│          │  {user, permissions[]}                  │
+│          │          └──────────────────────────────┘
+│ filter nav, guard routes, hide buttons
+│          │  GET /reports  ┌────────────────────────┐
+│          │ ─────────────▶ │ requirePermission(     │──▶ 200 or 403
+│          │                │   'reports:view')      │
+└──────────┘                └────────────────────────┘
+```
+
+## 3. How other applications handle this
+
+The well-known products and identity platforms use a handful of patterns.
+
+| Product / platform                     | How it's modelled                                                                                                           | What the client receives                                                       |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| **NIST RBAC** (the standard model)     | Users → Roles → Permissions. Permissions are attached to roles, never directly to users.                                    | n/a (the model)                                                                |
+| **Auth0, Okta, Keycloak, AWS Cognito** | Roles are bundles of permissions (Auth0 calls them "permissions", Keycloak "client roles").                                 | Permissions or roles in the access token, or from a userinfo / `/me` endpoint. |
+| **Salesforce**                         | A user has one _Profile_ plus any number of _Permission Sets_. Apps and tabs are shown or hidden by those.                  | The UI asks the server which apps and tabs are visible.                        |
+| **SAP Fiori launchpad**                | Roles are assigned _catalogs_ of apps. The launchpad shows only the tiles for the user's roles.                             | Server returns the user's tiles/apps. This is the closest match to "modules".  |
+| **Odoo, ServiceNow**                   | Groups/roles are linked to menus and to records. Menus are filtered on the server, and every model access is checked again. | The server sends an already-filtered menu.                                     |
+| **Jira / GitHub**                      | Permission schemes per project/org. Roles map to fine-grained permissions such as "edit issues".                            | Frontend calls an API like "my permissions" and hides controls.                |
+
+What they all have in common:
+
+- **Roles are bundles of permissions.** Code never checks `role === 'admin'`.
+  It checks `can('reports:view')`. This lets you add or change roles from an
+  admin screen without a code change or deploy.
+- **The server is the source of truth and enforces every request.** OWASP lists
+  "Broken Access Control" as the number one web risk, and its Authorization
+  Cheat Sheet says to deny by default and check on every request on the server.
+- **The client receives a list of what the user can do** and uses it only to
+  shape the UI.
+
+### The four ways to get permissions to the frontend
+
+| Option                                         | How it works                                                                  | Verdict                                                                                                                                                      |
+| ---------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A. Role in token, frontend maps role → modules | Backend sends `role: "manager"`. Frontend has a hardcoded table.              | ❌ Rules end up in two places, and any role change needs a frontend deploy.                                                                                  |
+| B. Permissions inside the JWT                  | Backend puts `permissions: [...]` into the access token.                      | ⚠️ Works for small lists. Tokens grow, and changes don't apply until the token is refreshed.                                                                 |
+| C. **Permissions from a `/me` endpoint**       | After login, the frontend calls `GET /me` and gets the user plus permissions. | ✅ **Recommended.** Simple, always current, token stays small.                                                                                               |
+| D. Backend sends the whole menu                | Server returns labels, icons, URLs and order.                                 | ⚠️ Very flexible, but the backend now owns icons and routes. Typed routes in the frontend can't check the URLs, and a typo becomes a broken link at runtime. |
+
+**Recommendation: option C**, with the frontend keeping its own _module
+registry_ (route, label, icon) keyed by a module key. The backend sends keys and
+the frontend decides how to draw them. This keeps our type-checked `navItems`
+and routes, and keeps all access rules on the backend.
+
+## 4. Data model (backend)
+
+```text
+tenants            (id, name, plan)                      -- the customer company
+users              (id, tenant_id, email, name, ...)
+roles              (id, tenant_id NULL, key, name)       -- NULL tenant_id = built-in role
+modules            (id, key, name)                       -- 'reports', 'automations', ...
+permissions        (id, module_id, action, key)          -- key = 'reports:view'
+role_permissions   (role_id, permission_id)
+user_roles         (user_id, role_id)
+tenant_modules     (tenant_id, module_id)                -- optional: modules the customer has paid for
+```
+
+### Naming permissions
+
+Use `<module>:<action>`:
+
+```text
+dashboard:view
+automations:view   automations:create   automations:edit   automations:run
+runs:view
+analytics:view
+reports:view       reports:export
+schedules:view     schedules:edit
+health:view
+status:view
+account:view       account:manage-users
+```
+
+Start with only `:view` per module if that's all you need today. Because the
+format already has an action part, adding `:edit` later doesn't need a redesign.
+
+### Working out a user's permissions
+
+```text
+effective permissions =
+    union of permissions from all the user's roles
+  ∩ permissions of modules enabled for the user's tenant   (only if you use tenant_modules)
+```
+
+- **Several roles:** take the union. A user with "Analyst" and "Scheduler" gets
+  both sets.
+- **Super admin:** give the role every permission row, or give it a wildcard
+  `*` that the permission check understands. Avoid special-casing
+  `if (role === 'admin')` in code.
+- **Deny by default:** no permission row means no access.
+
+### Example seed
+
+| Role             | Permissions                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------- |
+| Admin            | all                                                                                                      |
+| Business Manager | `dashboard:view`, `automations:view`, `runs:view`, `analytics:view`, `reports:view`, `reports:export`    |
+| Operator         | `dashboard:view`, `automations:view`, `automations:run`, `runs:view`, `schedules:view`, `schedules:edit` |
+| Viewer           | `dashboard:view`, `reports:view`                                                                         |
+
+## 5. API contract
+
+### `POST /auth/login`
+
+Returns tokens only (an httpOnly refresh cookie is preferred over storing
+tokens in `localStorage`).
+
+### `GET /me`
+
+Called right after login and on every app start (page refresh).
+
+```json
+{
+  "user": {
+    "id": "u_123",
+    "name": "Morgan Chen",
+    "email": "morgan@acme.com"
+  },
+  "tenant": { "id": "t_9", "name": "Acme Manufacturing" },
+  "roles": [{ "key": "business-manager", "name": "Business Manager" }],
+  "permissions": [
+    "dashboard:view",
+    "automations:view",
+    "runs:view",
+    "analytics:view",
+    "reports:view",
+    "reports:export"
+  ]
+}
+```
+
+- `roles` is for **display only** (the role name under the user in the
+  LeftNav). The frontend must never make decisions from it.
+- `permissions` is the only thing the frontend checks.
+
+### Every module endpoint
+
+Returns `403 Forbidden` when the permission is missing. Return `404` instead if
+you don't want to reveal that a resource exists.
+
+## 6. Backend enforcement
+
+Whatever the backend stack, the pattern is a small reusable check on every
+route. Example in Node/Express:
+
+```ts
+// Loads permissions once per request (cache per user for a few minutes).
+async function loadPermissions(req, _res, next) {
+  req.permissions = await permissionService.forUser(req.user.id)
+  next()
+}
+
+function requirePermission(permission: string) {
+  return (req, res, next) => {
+    const allowed = req.permissions.has(permission) || req.permissions.has('*')
+    if (!allowed) return res.status(403).json({ error: 'forbidden', permission })
+    next()
+  }
+}
+
+router.get('/reports', requirePermission('reports:view'), listReports)
+router.post('/reports/:id/export', requirePermission('reports:export'), exportReport)
+```
+
+Equivalents: Spring Security `@PreAuthorize("hasAuthority('reports:view')")`,
+ASP.NET Core policy-based authorization `[Authorize(Policy = "reports:view")]`,
+Django REST Framework permission classes, NestJS guards.
+
+Also on the backend:
+
+- **Scope data by tenant on every query** (`WHERE tenant_id = :currentTenant`).
+  A permission check alone doesn't stop customer A reading customer B's
+  reports.
+- **Cache** effective permissions per user (in memory or Redis, a few minutes)
+  and clear the cache when that user's roles change.
+- **Audit log** role and permission changes (who changed what, and when).
+
+## 7. Frontend implementation (this codebase)
+
+### 7.1 Types and store
+
+```ts title="src/store/auth/types.ts"
+export type Permission =
+  | 'dashboard:view'
+  | 'automations:view'
+  | 'runs:view'
+  | 'analytics:view'
+  | 'reports:view'
+  | 'schedules:view'
+  | 'health:view'
+  | 'status:view'
+  | 'account:view'
+// add actions (e.g. 'reports:export') as the backend introduces them
+
+export interface AuthUser {
+  name: string
+  roleName?: string
+  permissions: readonly Permission[]
+}
+```
+
+Add a small helper next to the store so every check goes through one place:
+
+```ts title="src/store/auth/permissions.ts"
+import type { AuthUser, Permission } from './types'
+
+export const hasPermission = (user: AuthUser | null, permission: Permission) =>
+  !!user && user.permissions.includes(permission)
+```
+
+On app start, fetch `/me` and replace the stored user. The persisted copy is
+just a quick first paint. It may be out of date, and that's fine because the
+backend enforces anyway.
+
+### 7.2 Filter the navigation
+
+Give each nav item the permission it needs:
+
+```ts title="src/layouts/AppShell/navItems.ts"
+export const navItems: readonly NavItem[] = [
+  { to: '/dashboard', label: 'Overview', icon: LayoutGrid, permission: 'dashboard:view' },
+  { to: '/automations', label: 'Automations', icon: Cog, permission: 'automations:view' },
+  { to: '/reports', label: 'Reports & Results', icon: FileText, permission: 'reports:view' },
+  // ...
+]
+```
+
+Then filter in `AppShell` before passing the items to `LeftNav`. Memoise the
+result so `LeftNav`'s `memo` still skips re-renders:
+
+```tsx
+const user = useAuthStore((state) => state.user)
+const visibleItems = useMemo(
+  () => navItems.filter((item) => hasPermission(user, item.permission)),
+  [user],
+)
+```
+
+`LeftNav` itself stays generic and knows nothing about permissions.
+
+### 7.3 Guard the routes
+
+Hiding the link isn't enough, because the user can type `/reports` into the
+address bar. Add a guard to each module route:
+
+```ts title="src/routes/_app/reports.tsx"
+export const Route = createFileRoute('/_app/reports')({
+  beforeLoad: ({ context }) => requirePermission(context, 'reports:view'),
+  staticData: { header: { title: 'Reports & Results' } },
+  component: PlaceholderPage,
+})
+```
+
+```ts title="src/app/requirePermission.ts"
+import { notFound } from '@tanstack/react-router'
+import type { RouterContext } from '@/app/router'
+import { hasPermission, type Permission } from '@/store/auth'
+
+export function requirePermission(context: RouterContext, permission: Permission) {
+  if (!hasPermission(context.getAuth().user, permission)) {
+    // Or redirect to a dedicated /forbidden page.
+    throw notFound()
+  }
+}
+```
+
+### 7.4 Hide actions inside a page
+
+For buttons such as "Export" or "Run now":
+
+```tsx
+export function useCan(permission: Permission) {
+  return useAuthStore((state) => hasPermission(state.user, permission))
+}
+
+// in a page
+const canExport = useCan('reports:export')
+{
+  canExport && <Button onClick={exportReport}>Export</Button>
+}
+```
+
+### 7.5 Landing page after login
+
+Not every role can see `/dashboard`. After login, send the user to the
+`redirect` search param if they're allowed to open it. Otherwise send them to
+the first entry in `navItems` they have permission for. If they have none, show
+an "ask your admin for access" empty state.
+
+### 7.6 Handling `403` from the API
+
+Permissions can change while someone is signed in, for example when an admin
+removes a role. When any API call returns `403`, re-fetch `/me`, update the
+store (the nav updates itself) and show "You no longer have access to this".
+
+## 8. Edge cases and decisions
+
+| Case                                                 | Decision                                                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Admin changes a user's role while they are signed in | Backend enforces right away. Frontend catches up on the next `/me` (app start, `403`, or window focus). |
+| Backend sends a permission the frontend doesn't know | Ignore it. Old frontends keep working after the backend adds modules.                                   |
+| Frontend has a module the backend never grants       | It stays hidden (deny by default). New modules can be shipped dark and turned on from the database.     |
+| Customer hasn't bought a module                      | Handled by `tenant_modules` in the effective-permission query. No frontend change.                      |
+| Role names differ per customer                       | Allowed (`roles.tenant_id`), because checks use permissions, not role names.                            |
+
+## 9. When this won't be enough
+
+RBAC answers "can this role use this module?". If you later need rules like
+"a user can edit only automations they own" or "only reports for their
+plant", that's attribute-based (ABAC) or relationship-based (ReBAC) access.
+Don't build it until you need it. When you do, look at:
+
+- **CASL** (frontend and Node): `can('edit', 'Automation', { ownerId })`
+- **Casbin**: policy engine for many backend languages
+- **Cerbos, Oso, OpenFGA** (OpenFGA is based on Google's Zanzibar paper):
+  external authorization services
+
+The `<module>:<action>` permission keys in this design carry over to all of them.
+
+## 10. Rollout checklist
+
+**Backend**
+
+- [ ] Create `modules`, `permissions`, `roles`, `role_permissions`, `user_roles` (and `tenant_modules` if needed)
+- [ ] Seed modules, permissions and built-in roles
+- [ ] `GET /me` returns user, tenant, roles and effective permissions
+- [ ] `requirePermission` middleware on every module endpoint
+- [ ] Tenant scoping on every query
+- [ ] Permission cache with invalidation on role change
+- [ ] Admin API and screen to manage roles (later)
+
+**Frontend**
+
+- [ ] `Permission` type, `permissions` on `AuthUser`, `hasPermission` helper
+- [ ] Fetch `/me` after login and on app start
+- [ ] `permission` on each `navItems` entry and filtering in `AppShell`
+- [ ] `requirePermission` in each module route's `beforeLoad`
+- [ ] `useCan` hook for in-page actions
+- [ ] Post-login landing on the first allowed module
+- [ ] Global `403` handling that re-fetches `/me`
+- [ ] Tests: nav filtering per role, a guarded route that redirects, a hidden action button
+
+## References
+
+- NIST, _Role Based Access Control_: https://csrc.nist.gov/projects/role-based-access-control
+- OWASP, _Authorization Cheat Sheet_: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- OWASP Top 10, _A01 Broken Access Control_: https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+- Auth0, _Role-Based Access Control_: https://auth0.com/docs/manage-users/access-control/rbac
+- Keycloak, _Server Administration Guide: roles and groups_: https://www.keycloak.org/docs/latest/server_admin/
+- Salesforce, _Permission Sets_: https://help.salesforce.com/s/articleView?id=sf.perm_sets_overview.htm
+- CASL: https://casl.js.org · Casbin: https://casbin.org · OpenFGA: https://openfga.dev

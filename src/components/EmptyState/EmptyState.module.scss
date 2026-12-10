@@ -1,0 +1,52 @@
+/**
+------------------------------------------------------
+styles specific to the EmptyState component
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+Title and description styles come from the Typography component
+------------------------------------------------------
+**/
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem; // commonSpacing.gap.md
+  text-align: center;
+}
+
+.default {
+  padding: 3rem 1.5rem;
+}
+
+.compact {
+  padding: 2rem 1rem;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.4rem;
+  color: var(--text-muted);
+  background: var(--bg-muted);
+  border: 1px solid var(--border);
+  border-radius: 50%; // radius.round
+
+  .default & {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .compact & {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+.description {
+  max-width: 28rem;
+}
+
+.action {
+  margin-top: 0.75rem; // commonSpacing.margin.topSm
+}

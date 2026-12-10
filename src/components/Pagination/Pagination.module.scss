@@ -1,0 +1,75 @@
+/**
+------------------------------------------------------
+styles specific to the Pagination component
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+Text styles come from the Typography component (Mono)
+------------------------------------------------------
+**/
+
+@use '../../styles/breakpoints' as *;
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem; // commonSpacing.gap.xl / 3xl
+}
+
+.summary,
+.controls,
+.pageSize {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem; // commonSpacing.gap.xl
+}
+
+.summary {
+  flex-wrap: wrap;
+}
+
+.pageSizeDropdown {
+  width: 5.5rem;
+  font-family: var(--mono);
+  font-size: 0.76rem; // Typography .mono (.pagination-size-select)
+  font-weight: 700;
+}
+
+.button {
+  @include touch-target;
+  padding: 0.55rem 0.85rem; // commonSpacing.padding.control
+  font-family: var(--mono);
+  font-size: 0.76rem; // Typography .mono
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-control);
+  border-radius: 3px; // radius.lg
+  transition: border-color 120ms ease;
+
+  @include can-hover {
+    &:hover:not(:disabled) {
+      border-color: var(--text);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: var(--focus);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--text-muted);
+    background: var(--bg-muted);
+    border-color: var(--border-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

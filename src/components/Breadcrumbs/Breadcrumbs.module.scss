@@ -1,0 +1,62 @@
+/**
+------------------------------------------------------
+styles specific to the Breadcrumbs component
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+Text styles come from the Typography component
+------------------------------------------------------
+**/
+
+@use '../../styles/breakpoints' as *;
+
+.list {
+  display: flex;
+  min-width: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  flex-shrink: 0;
+  white-space: nowrap;
+
+  // The current page gives way first when the trail is too long.
+  &:last-child {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  & + &::before {
+    margin: 0 0.3rem;
+    content: '/' / '';
+  }
+}
+
+.link {
+  position: relative;
+  color: var(--link);
+  text-decoration: none;
+  border-radius: 2px; // radius.sm
+
+  // Larger tap area on touch screens, without making the trail taller.
+  @media (pointer: coarse) {
+    &::after {
+      position: absolute;
+      inset: -14px -6px;
+      content: '';
+    }
+  }
+
+  @include can-hover {
+    &:hover {
+      color: var(--link-hover);
+      text-decoration: underline;
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+}

@@ -1,0 +1,155 @@
+/**
+------------------------------------------------------
+styles specific to the Dropdown component
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+Label, helper text and error text styles come from the Typography component
+------------------------------------------------------
+**/
+
+@use '../../styles/breakpoints' as *;
+@use '../../styles/control' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem; // commonSpacing.gap.md
+}
+
+.required {
+  margin-left: 0.3rem;
+  font-weight: 600; // .req
+  color: var(--danger);
+}
+
+.control {
+  position: relative;
+}
+
+/* ---------- Trigger (closed state) ---------- */
+.trigger {
+  @include control;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: left;
+  cursor: pointer;
+
+  &[aria-expanded='true'] {
+    border-color: var(--accent);
+  }
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placeholder {
+  color: var(--text-muted);
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition: transform 120ms ease;
+
+  .trigger:disabled & {
+    color: var(--text-muted);
+  }
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/* ---------- Option list ---------- */
+.list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 20;
+  max-height: 240px; // LIST_MAX_HEIGHT in Dropdown.tsx
+  margin: 0;
+  padding: 0.25rem 0;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 3px; // radius.lg
+  box-shadow: var(--shadow-lg);
+  animation: list-in 100ms ease-out;
+}
+
+.listTop {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.option {
+  @include touch-target;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.85rem; // commonSpacing.padding.control
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+// Hovered or keyboard-highlighted option
+.optionActive {
+  background: var(--bg-hover);
+}
+
+.optionSelected {
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+
+  &.optionActive {
+    background: color-mix(in srgb, var(--accent) 18%, var(--bg-elevated));
+  }
+}
+
+.optionDisabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.optionIcon {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+
+  .optionSelected & {
+    color: inherit;
+  }
+}
+
+.optionLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes list-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list {
+    animation: none;
+  }
+
+  .chevron {
+    transition: none;
+  }
+}

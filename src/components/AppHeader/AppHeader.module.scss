@@ -1,0 +1,162 @@
+/**
+------------------------------------------------------
+styles specific to the AppHeader component
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+Text styles come from the Typography component
+Mobile first: the account name shows from the container's lg width up.
+Side padding matches .main in AppShell, so the title lines up with the page content.
+------------------------------------------------------
+**/
+
+@use '../../styles/breakpoints' as *;
+
+.header {
+  @include container;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem; // commonSpacing.gap.xl
+  box-sizing: border-box;
+  min-height: 3.25rem;
+  padding: 0.4rem max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-right)) 0.4rem
+    max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-left));
+
+  @include container-up(md) {
+    min-height: 4rem;
+  }
+}
+
+/* ---------- Title and breadcrumbs ---------- */
+.heading {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* ---------- Actions ---------- */
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.iconButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px; // touchTarget
+  height: 44px;
+  padding: 0;
+  color: var(--text);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 3px; // radius.lg
+
+  @include can-hover {
+    &:hover {
+      background: var(--bg-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+}
+
+.unreadDot {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--danger);
+  border-radius: 50%; // radius.round
+  box-shadow: 0 0 0 1px var(--bg-elevated);
+}
+
+/* ---------- Account menu ---------- */
+.userMenu {
+  position: relative;
+  margin-left: 0.3rem;
+}
+
+.userButton {
+  @include touch-target;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem; // commonSpacing.gap.md
+  max-width: 13rem;
+  box-sizing: border-box;
+  padding: 0.25rem 0.45rem 0.25rem 0.25rem;
+  color: var(--text);
+  cursor: pointer;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-control);
+  border-radius: 3px; // radius.lg
+
+  @include can-hover {
+    &:hover {
+      background: var(--bg-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+}
+
+.userLabel {
+  display: none;
+  min-width: 0;
+
+  @include container-up(lg) {
+    display: block;
+  }
+}
+
+.chevron {
+  flex-shrink: 0;
+  transition: transform 120ms ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.userPanel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem; // commonSpacing.gap.lg
+  box-sizing: border-box;
+  width: min(15rem, calc(100vw - 2rem));
+  padding: 0.75rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 3px; // radius.lg
+  box-shadow: var(--shadow-lg);
+}
+
+.userDetails {
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

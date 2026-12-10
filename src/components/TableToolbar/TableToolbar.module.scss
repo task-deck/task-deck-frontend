@@ -1,0 +1,74 @@
+/**
+------------------------------------------------------
+styles specific to the TableToolbar component
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+------------------------------------------------------
+**/
+
+@use '../../styles/breakpoints' as *;
+@use '../../styles/control' as *;
+
+// The toolbar responds to its own width, wherever it is placed.
+.toolbar {
+  @include container(table-toolbar);
+}
+
+// Wide: a single row, controls shrink first, then the bar scrolls horizontally.
+// Narrow (see below): search takes its own row and actions wrap beneath it.
+.bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem; // commonSpacing.gap.xl
+  overflow-x: auto;
+}
+
+.search {
+  @include control;
+  flex: 1 1 18rem;
+  max-width: 24rem;
+  min-width: 10rem;
+  width: auto;
+
+  &::placeholder {
+    color: var(--text-muted);
+  }
+}
+
+// Right-hand slot, pushed to the end of the row.
+.actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem; // commonSpacing.gap.xl
+  margin-left: auto;
+
+  > * {
+    flex: 0 1 12rem;
+    min-width: 8rem;
+  }
+}
+
+@include container-down(md, table-toolbar) {
+  .bar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .actions {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    margin-left: 0;
+
+    > * {
+      flex: 1 1 8rem;
+    }
+  }
+}

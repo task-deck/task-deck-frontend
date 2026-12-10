@@ -1,0 +1,116 @@
+/**
+------------------------------------------------------
+styles specific to the DataTable component
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+Header text styles come from the Typography component (TableHeader)
+Responds to the card's own width (container queries), not the viewport,
+so it fits a full page, a side panel or a modal alike.
+------------------------------------------------------
+**/
+
+@use '../../styles/breakpoints' as *;
+
+.card {
+  @include container(data-table);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 3px; // radius.lg
+}
+
+.scroll {
+  padding: 0 1rem; // commonSpacing.padding.base
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+  font-size: 0.84rem; // Typography .bodySmall (table.data-table)
+  color: var(--text);
+}
+
+// Visually hidden but read by screen readers.
+.caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.headerCell {
+  padding: 1rem 1rem 0.75rem; // commonSpacing.padding.base
+  text-align: left;
+  vertical-align: bottom;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.row {
+  transition: background-color 120ms ease;
+
+  @include can-hover {
+    &:hover {
+      background: var(--bg-hover);
+    }
+  }
+
+  & + & .cell {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.cell {
+  padding: 0.75rem 1rem; // commonSpacing.padding.row
+  text-align: left;
+  vertical-align: middle;
+}
+
+.alignCenter {
+  text-align: center;
+}
+
+.alignRight {
+  text-align: right;
+}
+
+// EmptyState brings its own padding.
+.empty {
+  padding: 0;
+}
+
+.toolbar {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.footer {
+  padding: 0.75rem 1rem;
+  background: var(--bg-muted);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 3px 3px; // radius.lg
+}
+
+/* ---------- Narrow card: tighter gutters so more of the table fits before it scrolls ---------- */
+@include container-down(md, data-table) {
+  .scroll {
+    padding: 0 0.5rem;
+  }
+
+  .headerCell,
+  .cell {
+    padding-inline: 0.65rem;
+  }
+
+  .toolbar,
+  .footer {
+    padding-inline: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}

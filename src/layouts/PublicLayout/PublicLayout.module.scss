@@ -1,0 +1,222 @@
+/**
+------------------------------------------------------
+styles specific to the PublicLayout
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables,
+hero colors from loginColors)
+Mobile first: stacked with a compact hero, side by side from lg.
+------------------------------------------------------
+**/
+
+@use '../../styles/breakpoints' as *;
+
+.layout {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+
+  @include up(lg) {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: none;
+  }
+}
+
+/* ---------- Hero panel ---------- */
+.hero {
+  display: flex;
+  align-items: center;
+  padding: clamp(1.5rem, 5vw, 3.5rem) max(1.35rem, env(safe-area-inset-right))
+    clamp(1.5rem, 5vw, 3.5rem) max(1.35rem, env(safe-area-inset-left)); // safeAreaSpacing.*
+  color: #ebe6da; // loginColors.text
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(27, 79, 156, 0.22), transparent 60%),
+    // loginColors.gradientBlue
+    radial-gradient(ellipse at 90% 100%, rgba(217, 119, 6, 0.12), transparent 50%),
+    // loginColors.gradientAmber
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 32px 32px,
+    // loginColors.gridLine
+    #1c1f26; // loginColors.bg
+
+  @include up(lg) {
+    padding: clamp(2rem, 5vw, 3.5rem) clamp(1.75rem, 4vw, 3.25rem); // fluidSpacing.panelPadding
+  }
+}
+
+.heroContent {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 3vh, 2rem);
+  width: 100%;
+  max-width: 36rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem; // commonSpacing.gap.xl
+  color: #f7f5f0; // loginColors.textStrong
+}
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: clamp(2.5rem, 2rem + 1.5vw, 3.25rem);
+  aspect-ratio: 1;
+  color: #6b9de8; // colors.dark.accent
+  border: 2px solid #1b4f9c; // colors.light.accent
+  border-radius: 3px; // radius.lg
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.brandTag {
+  color: rgba(235, 230, 218, 0.68); // loginColors.cream.68
+}
+
+.heroTitle {
+  margin: 0;
+  color: #f7f5f0; // loginColors.textStrong
+  // 1.75rem on phones → 3.5rem on wide screens
+  font-size: clamp(1.75rem, 1rem + 2.6vw, 3.5rem);
+}
+
+.heroBody {
+  max-width: 28rem;
+  color: rgba(235, 230, 218, 0.84); // loginColors.cream.84
+  font-size: clamp(0.95rem, 0.85rem + 0.35vw, 1.2rem);
+
+  // Keep the stacked hero short on phones
+  @include down(sm) {
+    display: none;
+  }
+}
+
+/* ---------- Run history preview (lg and up) ---------- */
+.preview {
+  display: none;
+  margin-top: 0.5rem;
+  background: rgba(10, 12, 16, 0.55); // loginColors.previewCard.bg
+  border: 1px solid rgba(255, 255, 255, 0.1); // loginColors.previewCard.border
+  border-radius: 3px; // radius.lg
+
+  @include up(lg) {
+    display: block;
+  }
+}
+
+.previewHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem; // commonSpacing.gap.xl
+  padding: 0.75rem 1rem;
+  color: rgba(235, 230, 218, 0.68); // loginColors.cream.68
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08); // loginColors.previewCard.borderSubtle
+}
+
+.dots {
+  display: flex;
+  gap: 0.3rem;
+
+  span {
+    width: 0.6rem;
+    height: 0.6rem;
+    background: #9b1c1c; // loginColors.previewCard.dots.red
+  }
+
+  span:nth-child(2) {
+    background: #b45309; // loginColors.previewCard.dots.amber
+  }
+
+  span:nth-child(3) {
+    background: #1f6b3a; // loginColors.previewCard.dots.green
+  }
+}
+
+.previewList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.previewRow {
+  display: grid;
+  grid-template-columns: minmax(6rem, auto) 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1rem; // commonSpacing.padding.row
+
+  & + & {
+    border-top: 1px solid rgba(255, 255, 255, 0.05); // loginColors.previewCard.borderFaint
+  }
+
+  &[data-status='running'] {
+    background: rgba(107, 157, 232, 0.06); // loginColors.previewCard.highlight
+  }
+
+  &:last-child {
+    opacity: 0.55;
+  }
+}
+
+.previewId {
+  color: rgba(235, 230, 218, 0.48); // loginColors.cream.48
+}
+
+.previewName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pill {
+  padding: 0.2rem 0.5rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid;
+  border-radius: 2px; // radius.sm
+
+  [data-status='completed'] & {
+    color: #7dcea0; // loginColors.pills.green
+    background: rgba(61, 154, 100, 0.12);
+    border-color: rgba(61, 154, 100, 0.45);
+  }
+
+  [data-status='running'] & {
+    color: #9ec0f0; // loginColors.pills.blue
+    background: rgba(107, 157, 232, 0.12);
+    border-color: rgba(107, 157, 232, 0.45);
+  }
+
+  [data-status='failed'] & {
+    color: #e8a0a0; // loginColors.pills.red
+    background: rgba(224, 112, 112, 0.12);
+    border-color: rgba(224, 112, 112, 0.45);
+  }
+}
+
+/* ---------- Form panel ---------- */
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 5vw, 3.5rem) max(1.35rem, env(safe-area-inset-right))
+    max(2.25rem, env(safe-area-inset-bottom)) max(1.35rem, env(safe-area-inset-left)); // safeAreaSpacing.*
+  background: #f3f2ee; // loginColors.formPanel.light
+
+  :root[data-theme='dark'] & {
+    background: #16181e; // loginColors.formPanel.dark
+  }
+}
+
+.panelContent {
+  width: 100%;
+  max-width: 28rem;
+}

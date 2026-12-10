@@ -1,0 +1,21 @@
+/**
+------------------------------------------------------
+styles specific to the Avatar component
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+Text styles come from the Typography component
+------------------------------------------------------
+**/
+
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  box-sizing: border-box;
+  font-weight: 700;
+  background: var(--bg-muted);
+  border: 1px solid var(--border);
+  border-radius: 2px; // radius.sm
+}

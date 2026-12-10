@@ -1,0 +1,46 @@
+/**
+------------------------------------------------------
+Shared look for form controls (InputField, Dropdown)
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+------------------------------------------------------
+**/
+
+@use 'breakpoints' as *;
+
+@mixin control {
+  @include touch-target;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.85rem; // commonSpacing.padding.control
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-control);
+  border-radius: 3px; // radius.lg
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+
+  @include can-hover {
+    &:hover:not(:disabled) {
+      border-color: var(--text-secondary);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: var(--focus);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--text-muted);
+    background: var(--bg-muted);
+    border-color: var(--border);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+}

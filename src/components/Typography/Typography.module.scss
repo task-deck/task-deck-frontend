@@ -1,0 +1,233 @@
+/**
+------------------------------------------------------
+styles specific to the Typography component
+Sizes are rem against the 14px root (13.5px below breakpoints.sm) set in index.css.
+Responsive sizes are fluid: clamp(min, rem + vw, max). The rem part keeps them zoomable.
+Font families come from --font, --font-display and --mono in index.css.
+------------------------------------------------------
+**/
+
+@mixin display($size, $weight: 700, $tracking: normal, $leading: normal) {
+  font-family: var(--font-display);
+  font-size: $size;
+  font-weight: $weight;
+  letter-spacing: $tracking;
+  line-height: $leading;
+}
+
+@mixin uppercase($size, $tracking, $weight: 700) {
+  font-size: $size;
+  font-weight: $weight;
+  letter-spacing: $tracking;
+  text-transform: uppercase;
+}
+
+@mixin mono($size) {
+  font-family: var(--mono);
+  font-size: $size;
+}
+
+/* ---------- Shared reset: variants own their spacing via layout, not margins ---------- */
+.display,
+.heading1,
+.heading2,
+.heading3,
+.heading4,
+.heading5,
+.heading6,
+.bodyLarge,
+.lead,
+.body,
+.bodySmall,
+.caption,
+.helperText,
+.note {
+  margin: 0;
+}
+
+/* ---------- Display and headings ---------- */
+.display {
+  // .login-hero-title
+  // 1.85rem at 480px → 3rem at 1280px
+  @include display(clamp(1.85rem, 1.16rem + 2vw, 3rem), 700, -0.04em, 1.05);
+}
+
+.heading1 {
+  // .login-card-heading
+  @include display(1.65rem, 700, -0.03em, 1.15);
+}
+
+.heading2 {
+  // .login-brand-name
+  @include display(1.28rem, 700, -0.02em, 1.1);
+}
+
+.heading3 {
+  // .page-title
+  // 1rem at 380px → 1.15rem at 860px
+  @include display(clamp(1rem, 0.88rem + 0.44vw, 1.15rem), 650, 0.01em);
+}
+
+.heading4 {
+  // .auto-card-title
+  @include display(1rem);
+}
+
+.heading5 {
+  // .modal-title
+  @include display(0.95rem);
+}
+
+.heading6 {
+  // .section-block h3
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.metricValue {
+  // .metric-value
+  // 1.35rem at 320px → 1.55rem at 480px
+  @include display(clamp(1.35rem, 0.95rem + 1.75vw, 1.55rem), 700, -0.02em, 1.15);
+  font-variant-numeric: tabular-nums;
+}
+
+.brandName {
+  // .brand-name
+  @include display(1.05rem, 700, 0.04em);
+  text-transform: uppercase;
+}
+
+/* ---------- Body text ---------- */
+.bodyLarge {
+  // .login-hero-body
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.lead {
+  // .login-lead
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.body {
+  // .auto-card-desc, .checkbox-row, .kv-grid, .summary-box
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+.bodySmall {
+  // table.data-table, .toast, .workspace-name
+  font-size: 0.84rem;
+}
+
+.caption {
+  // .mix-legend li, .volume-label, .validation-list
+  font-size: 0.8rem;
+}
+
+/* ---------- Controls, form labels and help text ---------- */
+.controlText {
+  // .btn, .tab
+  font-size: 0.84rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.label {
+  // .field label, .field-label-text
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.helperText {
+  // .field-hint, .field-error, .breadcrumb, .search-result-meta
+  font-size: 0.72rem;
+}
+
+.note {
+  // .metric-hint, .menu-note
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+
+/* ---------- Uppercase labels (eyebrows, table headers, chips) ---------- */
+.overline {
+  // .panel-title
+  @include uppercase(0.78rem, 0.06em);
+}
+
+.overlineSmall {
+  // .metric-label, .chip, .appearance-preview-label
+  @include uppercase(0.68rem, 0.07em);
+}
+
+.tableHeader {
+  // .data-table th
+  @include uppercase(0.66rem, 0.07em);
+}
+
+.tag {
+  // .workspace-label, .user-role
+  @include uppercase(0.65rem, 0.06em, inherit);
+}
+
+/* ---------- Monospace (meta, IDs, logs) ---------- */
+.mono {
+  // .auto-meta, .pagination-size-select
+  @include mono(0.76rem);
+}
+
+.monoSmall {
+  // .diag-event, .timeline-meta, .demo-banner
+  @include mono(0.72rem);
+  line-height: 1.45;
+}
+
+.monoXs {
+  // .panel-meta, .stack-trace, .notif-time
+  @include mono(0.68rem);
+}
+
+.monoLabel {
+  // .login-demo-label, .login-brand-tag
+  @include mono(0.66rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- Modifiers ---------- */
+.default {
+  color: var(--text);
+}
+
+.secondary {
+  color: var(--text-secondary);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.accent {
+  color: var(--accent-text);
+}
+
+.success {
+  color: var(--success);
+}
+
+.warning {
+  color: var(--warning);
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
