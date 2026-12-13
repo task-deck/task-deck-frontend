@@ -17,6 +17,12 @@ export default defineConfig({
     }),
     react(),
   ],
+  // Always serve on 5173 (the origin the API allows for CORS). If the port is
+  // taken, fail instead of silently moving to 5174.
+  server: {
+    port: 5173,
+    strictPort: true,
+  },
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),

@@ -1,8 +1,10 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
+import { getHomePath } from '@/layouts/AppShell/navItems'
 
-// "/" has no page of its own; the _app guard sends signed-out users on to /login.
+// "/" has no page of its own: signed-in users go to their first module, others to login.
 export const Route = createFileRoute('/')({
-  beforeLoad: () => {
-    throw redirect({ to: '/dashboard', replace: true })
+  beforeLoad: ({ context }) => {
+    const { user, modules } = context.getAuth()
+    throw redirect({ href: user ? getHomePath(modules) : '/login', replace: true })
   },
 })

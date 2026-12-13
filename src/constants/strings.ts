@@ -43,10 +43,17 @@ export const publicLayoutStrings = {
 export const loginStrings = {
   title: 'Sign in',
   lead: 'Enter your workspace credentials to continue.',
-  usernameLabel: 'Username',
-  usernamePlaceholder: 'you@company.com',
+  usernameLabel: 'Username or email',
+  usernamePlaceholder: 'Enter your username or email',
   passwordLabel: 'Password',
+  passwordPlaceholder: 'Enter password',
   submit: 'Sign in',
+  errors: {
+    invalidCredentials: 'Incorrect username or password.',
+    tooManyAttempts: 'Too many sign-in attempts. Wait a moment and try again.',
+    network: "Can't reach the server. Check your connection and try again.",
+    generic: 'Something went wrong while signing in. Try again.',
+  },
 } as const
 
 export type AutomationStatus = 'available' | 'unavailable'
