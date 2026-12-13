@@ -8,7 +8,7 @@
 
 import { Outlet, useNavigate } from '@tanstack/react-router'
 import { Menu } from 'lucide-react'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import AppHeader from '@/components/AppHeader'
 import LeftNav from '@/components/LeftNav'
@@ -16,7 +16,7 @@ import { workspace } from '@/constants/strings'
 import { useBreakpointUp } from '@/hooks/useMediaQuery'
 import { useAuthStore } from '@/store/auth'
 import { useThemeStore } from '@/store/theme'
-import { navItems } from './navItems'
+import { getNavItems } from './navItems'
 import { useRouteHeader } from './useRouteHeader'
 import styles from './AppShell.module.scss'
 
@@ -24,8 +24,12 @@ const ICON_SIZE = 16
 
 export default function AppShell() {
   const navigate = useNavigate()
-  const userName = useAuthStore((state) => state.user?.name)
+  const userName = useAuthStore((state) => state.user?.displayName) ?? ''
+  const userRole = useAuthStore((state) => state.user?.roleLabel)
+  const modules = useAuthStore((state) => state.modules)
   const logout = useAuthStore((state) => state.logout)
+  // Memoised so LeftNav's memo can skip re-renders.
+  const navItems = useMemo(() => getNavItems(modules), [modules])
   const themeMode = useThemeStore((state) => state.mode)
   const toggleThemeMode = useThemeStore((state) => state.toggleMode)
   const { title, breadcrumbs } = useRouteHeader()
@@ -56,7 +60,8 @@ export default function AppShell() {
         id="app-nav"
         items={navItems}
         workspaceName={workspace.name}
-        userName={userName ?? ''}
+        userName={userName}
+        userRole={userRole}
         open={drawerOpen}
         onClose={closeDrawer}
       />
@@ -66,7 +71,8 @@ export default function AppShell() {
           inert={drawerOpen}
           title={title}
           breadcrumbs={breadcrumbs}
-          userName={userName ?? ''}
+          userName={userName}
+          userRole={userRole}
           themeMode={themeMode}
           onThemeToggle={toggleThemeMode}
           onSignOut={handleLogout}

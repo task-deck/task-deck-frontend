@@ -9,7 +9,7 @@ import { useAuthStore } from '@/store/auth'
 import styles from './DashboardPage.module.scss'
 
 export default function DashboardPage() {
-  const userName = useAuthStore((state) => state.user?.name)
+  const userName = useAuthStore((state) => state.user?.displayName)
 
   return (
     <section className={styles.page}>
