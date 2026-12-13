@@ -45,3 +45,6 @@ const toSession = ({ user, modules }: LoginResponse): AuthSession => ({
 
 export const login = async (credentials: LoginCredentials): Promise<AuthSession> =>
   toSession(await apiRequest<LoginResponse>('/auth/login', { method: 'POST', body: credentials }))
+
+/** Revokes the refresh token and clears the auth cookies (204, empty body). */
+export const logout = (): Promise<void> => apiRequest<void>('/auth/logout', { method: 'POST' })

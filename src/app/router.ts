@@ -6,6 +6,7 @@
  */
 
 import { createRouter } from '@tanstack/react-router'
+import { setSessionExpiredHandler } from '@/api/client'
 import type { RouteHeaderOption } from '@/layouts/AppShell/useRouteHeader'
 import { routeTree } from '@/routeTree.gen'
 import { useAuthStore } from '@/store/auth'
@@ -21,6 +22,19 @@ export const router = createRouter({
   // Start loading a route's code when its link is hovered or focused.
   defaultPreload: 'intent',
   scrollRestoration: true,
+})
+
+// The auth cookies could not be refreshed: sign out and send the user to login,
+// remembering the page they were on.
+setSessionExpiredHandler(() => {
+  const { user, logout } = useAuthStore.getState()
+  if (!user) return
+  logout()
+  router.navigate({
+    to: '/login',
+    search: { redirect: router.state.location.href },
+    replace: true,
+  })
 })
 
 // Registers the router type so Link, useNavigate, useSearch, ... are type-checked.

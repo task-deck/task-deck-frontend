@@ -104,7 +104,7 @@ describe('router', () => {
     expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/dashboard')
     expect(fetchMock).toHaveBeenCalledWith(
-      '/auth/login',
+      expect.stringMatching(/\/auth\/login$/),
       expect.objectContaining({
         method: 'POST',
         credentials: 'include',
@@ -170,6 +170,30 @@ describe('router', () => {
    * Signing out clears the user and goes back to login.
    */
   it('signs out', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', fetchMock)
+    signIn()
+    const router = renderAt('/dashboard')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Account menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(useAuthStore.getState().user).toBeNull()
+    expect(router.state.location.pathname).toBe('/login')
+    expect(fetchMock).toHaveBeenCalledOnce()
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/auth\/logout$/),
+      expect.objectContaining({ method: 'POST', credentials: 'include' }),
+    )
+  })
+
+  /**
+   * @test
+   * Sign-out still completes locally when the logout request fails.
+   */
+  it('signs out even when the logout request fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
     signIn()
     const router = renderAt('/dashboard')
 

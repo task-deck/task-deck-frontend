@@ -44,8 +44,9 @@ export const loginStrings = {
   title: 'Sign in',
   lead: 'Enter your workspace credentials to continue.',
   usernameLabel: 'Username or email',
-  usernamePlaceholder: 'you@company.com',
+  usernamePlaceholder: 'Enter your username or email',
   passwordLabel: 'Password',
+  passwordPlaceholder: 'Enter password',
   submit: 'Sign in',
   errors: {
     invalidCredentials: 'Incorrect username or password.',
