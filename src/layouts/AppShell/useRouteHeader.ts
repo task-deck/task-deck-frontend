@@ -17,20 +17,28 @@
  * ```
  */
 
-import { useMatches, type AnyRouteMatch } from '@tanstack/react-router'
+import { useLocation, useMatches, type AnyRouteMatch } from '@tanstack/react-router'
+import { findModuleForPath } from '@/app/modules'
 import type { AppHeaderProps } from '@/components/AppHeader'
 import { brand } from '@/constants/strings'
+import { useAuthStore } from '@/store/auth'
 
 export type RouteHeader = Pick<AppHeaderProps, 'title' | 'breadcrumbs'>
 
 export type RouteHeaderOption = RouteHeader | ((match: AnyRouteMatch) => RouteHeader)
 
+/**
+ * Without a route header, the title is the label the backend gives the current
+ * module (so renaming a module on the backend renames the page), else the brand.
+ */
 export const useRouteHeader = (): RouteHeader => {
   const match = useMatches({
     select: (matches) => matches.findLast(({ staticData }) => staticData.header),
   })
+  const pathname = useLocation({ select: (location) => location.pathname })
+  const moduleLabel = useAuthStore((state) => findModuleForPath(pathname, state.modules)?.label)
   const header = match?.staticData.header
 
-  if (!header) return { title: brand.name }
+  if (!header) return { title: moduleLabel ?? brand.name }
   return typeof header === 'function' ? header(match) : header
 }

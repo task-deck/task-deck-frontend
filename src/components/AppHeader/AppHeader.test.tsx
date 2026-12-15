@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { createTestRouter } from '@/utils/createTestRouter'
 import AppHeader, { type AppHeaderProps } from './AppHeader'
 
-const trail = [{ label: 'Automations', to: '/dashboard' }, { label: 'Details' }] as const
+const trail = [{ label: 'Automations', to: '/overview' }, { label: 'Details' }] as const
 
 /** Renders the header inside a router, because breadcrumbs use Link. */
 const renderHeader = async (props: Partial<AppHeaderProps> = {}) => {

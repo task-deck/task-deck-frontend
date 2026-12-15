@@ -7,7 +7,7 @@ import LeftNav from './LeftNav'
 const items = [
   { to: '/', label: 'Overview', icon: LayoutGrid },
   { to: '/automations', label: 'Automations', icon: Cog },
-  { to: '/runs', label: 'Run History', icon: Clock },
+  { to: '/users', label: 'Run History', icon: Clock },
   { to: '/schedules', label: 'Schedules', icon: CalendarDays },
   { to: '/health', label: 'Health', icon: Activity },
 ] as const

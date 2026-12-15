@@ -11,7 +11,7 @@ const meta = {
   },
   tags: ['autodocs'],
   args: {
-    items: [{ label: 'Automations', to: '/dashboard' }, { label: 'Details' }],
+    items: [{ label: 'Automations', to: '/overview' }, { label: 'Details' }],
   },
 } satisfies Meta<typeof Breadcrumbs>
 
@@ -23,8 +23,8 @@ export const Default: Story = {}
 export const ThreeLevels: Story = {
   args: {
     items: [
-      { label: 'Automations', to: '/dashboard' },
-      { label: 'Oracle EBS Report Automation', to: '/dashboard' },
+      { label: 'Automations', to: '/overview' },
+      { label: 'Oracle EBS Report Automation', to: '/overview' },
       { label: 'Run history' },
     ],
   },
@@ -33,7 +33,7 @@ export const ThreeLevels: Story = {
 export const LongCurrentPage: Story = {
   args: {
     items: [
-      { label: 'Automations', to: '/dashboard' },
+      { label: 'Automations', to: '/overview' },
       { label: 'Quarterly inventory reconciliation across every regional warehouse' },
     ],
   },

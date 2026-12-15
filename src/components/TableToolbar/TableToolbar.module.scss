@@ -13,15 +13,15 @@ Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
   @include container(table-toolbar);
 }
 
-// Wide: a single row, controls shrink first, then the bar scrolls horizontally.
-// Narrow (see below): search takes its own row and actions wrap beneath it.
+// Wide: one row with search left and actions right; when they don't fit, actions wrap
+// to the next line. Narrow (see below): search takes its own row and actions fill the next.
+// No overflow here on purpose: a scrolling bar would clip Dropdown option lists.
 .bar {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem; // commonSpacing.gap.xl
-  overflow-x: auto;
 }
 
 .search {
@@ -51,10 +51,38 @@ Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
   }
 }
 
+/* ---------- Stretch: controls fill the row ---------- */
+// Search and every non-button control share the full width (search a little wider);
+// buttons keep their natural size. `display: contents` makes the actions direct
+// items of the bar, so all controls size against each other.
+.stretch {
+  .search {
+    flex: 1.6 1 0;
+    max-width: none;
+  }
+
+  .actions {
+    display: contents;
+  }
+
+  .actions > :not(button) {
+    flex: 1 1 0;
+  }
+
+  .actions > button {
+    flex: 0 0 auto;
+    min-width: max-content;
+  }
+}
+
 @include container-down(md, table-toolbar) {
-  .bar {
-    flex-wrap: wrap;
-    overflow-x: visible;
+  .stretch .search {
+    flex-basis: 100%;
+  }
+
+  // Fill the line when it wraps onto its own row on phones.
+  .stretch .actions > button {
+    flex: 1 1 auto;
   }
 
   .search {

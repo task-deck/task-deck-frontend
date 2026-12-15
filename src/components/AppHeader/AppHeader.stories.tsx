@@ -34,7 +34,7 @@ type Story = StoryObj<typeof meta>
 
 const insideModule = {
   title: 'Oracle EBS Report Automation',
-  breadcrumbs: [{ label: 'Automations', to: '/dashboard' }, { label: 'Details' }],
+  breadcrumbs: [{ label: 'Automations', to: '/overview' }, { label: 'Details' }],
 } satisfies Partial<Story['args']>
 
 export const Default: Story = {}
@@ -55,7 +55,7 @@ export const LongTitle: Story = {
   args: {
     title: 'Quarterly inventory reconciliation across every regional warehouse',
     breadcrumbs: [
-      { label: 'Automations', to: '/dashboard' },
+      { label: 'Automations', to: '/overview' },
       { label: 'Quarterly inventory reconciliation across every regional warehouse' },
     ],
   },

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
+import Button from '@/components/Button'
 import Dropdown from '@/components/Dropdown'
 import TableToolbar from './TableToolbar'
 
@@ -66,6 +67,20 @@ export const WithThreeDropdowns: Story = {
             { value: 'ap', label: 'AP Invoice Intake' },
           ]}
         />
+      </>
+    ),
+  },
+}
+
+/** `stretch`: search and dropdowns fill the row; the button keeps its size. */
+export const Stretch: Story = {
+  args: {
+    stretch: true,
+    actions: (
+      <>
+        <Dropdown aria-label="Status" options={statusOptions} />
+        <Dropdown aria-label="Started by" options={startOptions} />
+        <Button>Invite user</Button>
       </>
     ),
   },

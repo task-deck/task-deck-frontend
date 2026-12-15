@@ -16,7 +16,7 @@ describe('getSafeRedirect', () => {
   it.each([undefined, '', 'https://evil.example', '//evil.example', '/\\evil.example', 'runs'])(
     'falls back for %j',
     (target) => {
-      expect(getSafeRedirect(target)).toBe('/dashboard')
+      expect(getSafeRedirect(target)).toBe('/')
     },
   )
 

@@ -24,12 +24,30 @@
 
 import clsx from 'clsx'
 import { ChevronDown, type LucideIcon } from 'lucide-react'
-import { memo, useEffect, useId, useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import {
+  memo,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type Ref,
+} from 'react'
 import { HelperText, Label } from '@/components/Typography'
 import styles from './Dropdown.module.scss'
 
 /** Matches max-height of .list in Dropdown.module.scss. */
 const LIST_MAX_HEIGHT = 240
+/** Gap in px between the trigger and the option list. */
+const LIST_OFFSET = 4
+/**
+ * Only mark the list as a popover where it can be shown: browsers (and jsdom) without
+ * showPopover still hide `[popover]` elements, which would leave the list invisible.
+ * Without it the list falls back to plain fixed positioning.
+ */
+const SUPPORTS_POPOVER =
+  typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype
 const TYPEAHEAD_RESET_MS = 500
 
 export interface DropdownOption {
@@ -103,6 +121,39 @@ function Dropdown({
   const selectedValue = value ?? internalValue
   const selectedIndex = options.findIndex((option) => option.value === selectedValue)
   const selectedOption = options[selectedIndex]
+
+  // Show the list as a popover (browser top layer) pinned to the trigger, so no
+  // scrolling or clipping ancestor (modal body, table card, toolbar) can cut it off,
+  // and it sits above an open modal. Follows the trigger on scroll and resize.
+  useLayoutEffect(() => {
+    const list = listRef.current
+    const control = controlRef.current
+    if (!isOpen || !list || !control) return
+
+    if (SUPPORTS_POPOVER && !list.matches(':popover-open')) list.showPopover()
+
+    const position = () => {
+      const rect = control.getBoundingClientRect()
+      list.style.left = `${rect.left}px`
+      list.style.width = `${rect.width}px`
+      if (placement === 'top') {
+        list.style.top = 'auto'
+        list.style.bottom = `${window.innerHeight - rect.top + LIST_OFFSET}px`
+      } else {
+        list.style.top = `${rect.bottom + LIST_OFFSET}px`
+        list.style.bottom = 'auto'
+      }
+    }
+
+    position()
+    window.addEventListener('resize', position)
+    // Capture: catches scrolling in any ancestor, not just the window.
+    window.addEventListener('scroll', position, true)
+    return () => {
+      window.removeEventListener('resize', position)
+      window.removeEventListener('scroll', position, true)
+    }
+  }, [isOpen, placement])
 
   // Keep the highlighted option visible while moving through a long list.
   useEffect(() => {
@@ -276,6 +327,8 @@ function Dropdown({
             id={listboxId}
             role="listbox"
             aria-label={label ?? ariaLabel}
+            // Manual: opening and closing stay in this component's hands (blur, Escape, select).
+            popover={SUPPORTS_POPOVER ? 'manual' : undefined}
             className={clsx(styles.list, placement === 'top' && styles.listTop)}
             // Keep focus on the trigger so clicking an option doesn't blur and close first.
             onMouseDown={(event) => event.preventDefault()}

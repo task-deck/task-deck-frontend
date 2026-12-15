@@ -1,0 +1,117 @@
+/**
+------------------------------------------------------
+styles specific to the Toast and Toaster components
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+Mobile first: toasts span the bottom edge, then sit bottom-right from breakpoints.sm up.
+------------------------------------------------------
+**/
+
+@use '../../styles/breakpoints' as *;
+
+.region {
+  position: fixed;
+  right: max(0.75rem, env(safe-area-inset-right)); // safeAreaSpacing.rightCompact
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  left: max(0.75rem, env(safe-area-inset-left)); // safeAreaSpacing.leftCompact
+  z-index: 70; // above the modal (60)
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem; // commonSpacing.gap.lg
+  pointer-events: none;
+
+  @include up(sm) {
+    right: max(1.35rem, env(safe-area-inset-right)); // safeAreaSpacing.right
+    bottom: max(1.35rem, env(safe-area-inset-bottom));
+    left: auto;
+    width: min(26rem, calc(100vw - 2.7rem));
+  }
+}
+
+.toast {
+  --toast-tone: var(--info);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem; // commonSpacing.gap.lg
+  padding: 0.85rem 0.75rem 0.85rem 1rem;
+  color: var(--text);
+  pointer-events: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--toast-tone);
+  border-radius: 3px; // radius.lg
+  box-shadow: var(--shadow-lg);
+  animation: toast-in 160ms ease-out;
+}
+
+.success {
+  --toast-tone: var(--success);
+}
+
+.danger {
+  --toast-tone: var(--danger);
+}
+
+.warning {
+  --toast-tone: var(--warning);
+}
+
+.info {
+  --toast-tone: var(--info);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.message {
+  margin: 0.2rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.close {
+  @include touch-target;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.25rem 0;
+  padding: 0;
+  color: var(--text-secondary);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 2px; // radius.sm
+
+  @include can-hover {
+    &:hover {
+      color: var(--text);
+      background: var(--bg-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

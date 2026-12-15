@@ -28,12 +28,38 @@ const NO_REFRESH_PATHS = new Set(['/auth/login', '/auth/logout', REFRESH_PATH])
 
 export class ApiError extends Error {
   readonly status: number
+  /**
+   * Per-field messages from a FastAPI validation error (422), keyed by the
+   * field name (the last part of `loc`, e.g. "email"). Empty otherwise.
+   */
+  readonly fieldErrors: Readonly<Record<string, string>>
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, fieldErrors: Record<string, string> = {}) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.fieldErrors = fieldErrors
   }
+}
+
+interface ValidationIssue {
+  loc?: unknown[]
+  msg?: unknown
+}
+
+const isValidationIssue = (item: unknown): item is ValidationIssue =>
+  !!item && typeof item === 'object' && typeof (item as ValidationIssue).msg === 'string'
+
+/** FastAPI 422 `detail`: [{ loc: ['body', 'email'], msg: '...' }, ...] → { email: '...' }. */
+const getFieldErrors = (data: unknown): Record<string, string> => {
+  const detail = (data as { detail?: unknown } | null)?.detail
+  if (!Array.isArray(detail)) return {}
+  const fields: Record<string, string> = {}
+  for (const issue of detail.filter(isValidationIssue)) {
+    const field = issue.loc?.at(-1)
+    if (typeof field === 'string' && !(field in fields)) fields[field] = String(issue.msg)
+  }
+  return fields
 }
 
 interface RequestOptions extends Omit<RequestInit, 'body'> {
@@ -48,11 +74,18 @@ export const setSessionExpiredHandler = (handler: () => void) => {
   onSessionExpired = handler
 }
 
-/** Reads `detail` (FastAPI) or `message` from an error body when it is a plain string. */
+/**
+ * Reads `detail` (FastAPI) or `message` from an error body. For a FastAPI
+ * validation error (`detail` is a list) it uses the first issue's `msg`.
+ */
 const getErrorMessage = (data: unknown): string | undefined => {
   if (!data || typeof data !== 'object') return undefined
   const { detail, message } = data as Record<string, unknown>
   if (typeof detail === 'string') return detail
+  if (Array.isArray(detail)) {
+    const first = detail.find(isValidationIssue)
+    if (first) return String(first.msg)
+  }
   if (typeof message === 'string') return message
   return undefined
 }
@@ -103,7 +136,11 @@ export async function apiRequest<T>(
   const data: unknown = await response.json().catch(() => null)
 
   if (!response.ok) {
-    throw new ApiError(response.status, getErrorMessage(data) ?? response.statusText)
+    throw new ApiError(
+      response.status,
+      getErrorMessage(data) ?? response.statusText,
+      getFieldErrors(data),
+    )
   }
   return data as T
 }
