@@ -10,7 +10,7 @@ const meta = {
   },
   tags: ['autodocs'],
   argTypes: {
-    variant: { control: 'inline-radio', options: ['primary', 'secondary'] },
+    variant: { control: 'inline-radio', options: ['primary', 'secondary', 'ghost'] },
     fullWidth: { control: 'boolean', description: 'Stretch to the container width' },
     loading: { control: 'boolean', description: 'Spinner in place of the start icon' },
     disabled: { control: 'boolean' },
@@ -31,6 +31,10 @@ export const Primary: Story = {}
 
 export const Secondary: Story = {
   args: { variant: 'secondary', children: 'Forgot password' },
+}
+
+export const Ghost: Story = {
+  args: { variant: 'ghost', children: 'Resend invite' },
 }
 
 export const WithStartIcon: Story = {

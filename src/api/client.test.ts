@@ -118,4 +118,34 @@ describe('apiRequest', () => {
     expect(calledPaths(fetchMock)).toEqual(['/auth/login'])
     expect(onExpired).not.toHaveBeenCalled()
   })
+
+  /**
+   * @test
+   * A FastAPI validation error (422, `detail` as a list) gives the first message
+   * and the per-field messages, keyed by field name.
+   */
+  it('reads FastAPI validation errors', async () => {
+    const body = {
+      detail: [
+        { loc: ['body', 'email'], msg: 'value is not a valid email address', type: 'value_error' },
+        { loc: ['body', 'role'], msg: 'Input should be employee or manager', type: 'enum' },
+        { loc: ['body', 'email'], msg: 'second email issue', type: 'value_error' },
+      ],
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(body, { status: 422 })))
+
+    const error = await apiRequest('/users/invitations', { method: 'POST', body: {} }).catch(
+      (caught: unknown) => caught,
+    )
+
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error).toMatchObject({
+      status: 422,
+      message: 'value is not a valid email address',
+      fieldErrors: {
+        email: 'value is not a valid email address',
+        role: 'Input should be employee or manager',
+      },
+    })
+  })
 })

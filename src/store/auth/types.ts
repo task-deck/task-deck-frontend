@@ -1,21 +1,18 @@
 /**
- * Module ids the app knows how to draw. The backend decides which of them a
- * user gets (the `modules` list on login); ids it sends that aren't listed
- * here are ignored.
+ * A module the user may open, exactly as the backend describes it (login and
+ * GET /auth/me). The frontend has no list of its own: the nav, the home page and
+ * route access are all built from these, so a new module needs no frontend change.
  */
-export const moduleIds = [
-  'overview',
-  'automations',
-  'history',
-  'analytics',
-  'reports',
-  'schedules',
-  'health',
-  'status',
-  'account',
-] as const
-
-export type ModuleId = (typeof moduleIds)[number]
+export interface AppModule {
+  /** Stable key, e.g. "users". */
+  id: string
+  /** Nav and header text, e.g. "Users". */
+  label: string
+  /** App path, e.g. "/users". Sub-pages (/users/123) belong to the same module. */
+  path: string
+  /** Icon key, e.g. "users"; unknown keys get a generic icon (see navIcons.ts). */
+  icon: string
+}
 
 export type AuthScope = 'personal' | (string & {})
 
@@ -33,13 +30,13 @@ export interface AuthUser {
 
 export interface AuthSession {
   user: AuthUser
-  /** Modules this user may open, in the order the backend sent them. */
-  modules: readonly ModuleId[]
+  /** Modules this user may open, in the order the backend sent them (the nav order). */
+  modules: readonly AppModule[]
 }
 
 export interface AuthState {
   user: AuthUser | null
-  modules: readonly ModuleId[]
+  modules: readonly AppModule[]
   setSession: (session: AuthSession) => void
   logout: () => void
 }

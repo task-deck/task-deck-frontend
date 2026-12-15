@@ -32,13 +32,13 @@ import styles from './Button.module.scss'
 
 const ICON_SIZE = 14
 
-export type ButtonVariant = 'primary' | 'secondary'
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost'
 
 /**
  * Define the props available for the Button component.
  */
 export interface ButtonProps extends ComponentPropsWithRef<'button'> {
-  /** `primary` for the main action, `secondary` for supporting actions. */
+  /** `primary` for the main action, `secondary` for supporting actions, `ghost` for text-only actions (e.g. table rows). */
   variant?: ButtonVariant
   /** Stretch to the full width of the container. */
   fullWidth?: boolean

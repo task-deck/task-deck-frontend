@@ -5,7 +5,7 @@
  */
 
 export const brand = {
-  name: 'FlowPilot',
+  name: 'TaskDeck',
   tagline: 'Control Center',
 } as const
 
@@ -95,4 +95,92 @@ export const appHeaderStrings = {
 export const inputFieldStrings = {
   showPassword: 'Show password',
   hidePassword: 'Hide password',
+} as const
+
+export const toastStrings = {
+  region: 'Notifications',
+  dismiss: 'Dismiss notification',
+} as const
+
+export const modalStrings = {
+  close: 'Close dialog',
+} as const
+
+export type UserStatus = 'active' | 'invited' | 'deactivated'
+
+export const usersStrings = {
+  lead: `Invite and manage Employees, Managers, and Workflow Administrators for your organization. The first Workflow Administrator is provisioned by ${brand.name} during onboarding. The last active Workflow Administrator cannot be deactivated.`,
+  tableCaption: 'Users',
+  searchLabel: 'Search users',
+  searchPlaceholder: 'Search by name or email…',
+  roleFilter: 'Role',
+  statusFilter: 'Status',
+  allRoles: 'All roles',
+  allStatuses: 'All statuses',
+  inviteUser: 'Invite user',
+  columns: {
+    name: 'Name',
+    email: 'Email',
+    role: 'Role',
+    status: 'Status',
+    lastLogin: 'Last login',
+    actions: 'Actions',
+  },
+  statusLabels: {
+    active: 'Active',
+    invited: 'Invited',
+    deactivated: 'Deactivated',
+  } satisfies Record<UserStatus, string>,
+  actions: {
+    resend: 'Resend invite',
+    deactivate: 'Deactivate',
+    activate: 'Activate',
+    resetAccess: 'Reset access',
+  },
+  loading: 'Loading users…',
+  loadError: {
+    title: "Couldn't load users",
+    description: 'Check your connection and try again.',
+    retry: 'Try again',
+  },
+  empty: {
+    title: 'No users match',
+    description: 'Try clearing filters, or invite someone to this workspace.',
+    clearFilters: 'Clear filters',
+  },
+  invite: {
+    title: 'Invite user',
+    nameLabel: 'Name',
+    namePlaceholder: 'Enter name',
+    emailLabel: 'Email',
+    emailPlaceholder: 'Enter email',
+    roleLabel: 'Role',
+    rolesLoading: 'Loading roles…',
+    rolesError: "Couldn't load roles.",
+    rolesRetry: 'Try again',
+    roleHint:
+      'Multiple Workflow Administrators are supported. You cannot deactivate the last active one.',
+    cancel: 'Cancel',
+    submit: 'Send invitation',
+    errors: {
+      nameRequired: 'Enter a name.',
+      emailRequired: 'Enter an email address.',
+      emailInvalid: 'Enter a valid email address, like name@company.com.',
+      generic: 'Could not send the invitation. Try again.',
+    },
+  },
+  toasts: {
+    invited: 'Invitation sent',
+    invitedMessage: (email: string) => `${email} was invited.`,
+    resent: 'Invitation resent',
+    resentMessage: (email: string) => `Sent again to ${email}.`,
+    activated: 'User activated',
+    activatedMessage: (email: string) => `${email} can sign in again.`,
+    deactivated: 'User deactivated',
+    deactivatedMessage: (email: string) => `${email} can no longer sign in.`,
+    reset: 'Access reset',
+    resetMessage: (email: string) => `A new invitation was prepared for ${email}.`,
+    failed: 'Could not update',
+    failedMessage: 'Try again.',
+  },
 } as const

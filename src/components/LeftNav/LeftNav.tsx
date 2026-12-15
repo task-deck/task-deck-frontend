@@ -10,8 +10,8 @@
  * import { Clock, LayoutGrid } from 'lucide-react'
  *
  * const items = [
- *   { to: '/dashboard', label: 'Overview', icon: LayoutGrid },
- *   { to: '/runs', label: 'Run History', icon: Clock },
+ *   { to: '/overview', label: 'Overview', icon: LayoutGrid },
+ *   { to: '/history', label: 'Run History', icon: Clock },
  * ]
  *
  * export default function Shell() {
@@ -43,7 +43,8 @@ import styles from './LeftNav.module.scss'
 const ICON_SIZE = 16
 
 export interface NavItem {
-  to: LinkProps['to']
+  /** App path, e.g. "/users". A plain string: nav paths come from the backend's modules. */
+  to: string
   label: string
   /** Lucide icon shown before the label. */
   icon: LucideIcon
@@ -123,7 +124,8 @@ function LeftNav({
             {items.map(({ to, label, icon: Icon }) => (
               <li key={to}>
                 <Link
-                  to={to}
+                  // Backend paths aren't in the typed route tree; the _app catch-all route serves them.
+                  to={to as LinkProps['to']}
                   className={styles.link}
                   activeProps={{ className: styles.linkActive }}
                   onClick={onClose}

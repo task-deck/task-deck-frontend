@@ -23,8 +23,8 @@ describe('Breadcrumbs', () => {
   it('links earlier items and marks the current page', async () => {
     await renderBreadcrumbs({
       items: [
-        { label: 'Automations', to: '/dashboard' },
-        { label: 'Oracle EBS', to: '/dashboard' },
+        { label: 'Automations', to: '/overview' },
+        { label: 'Oracle EBS', to: '/overview' },
         { label: 'Details' },
       ],
     })
@@ -35,7 +35,7 @@ describe('Breadcrumbs', () => {
       'Oracle EBS',
       'Details',
     ])
-    expect(screen.getByRole('link', { name: 'Automations' })).toHaveAttribute('href', '/dashboard')
+    expect(screen.getByRole('link', { name: 'Automations' })).toHaveAttribute('href', '/overview')
     expect(screen.getByText('Details')).toHaveAttribute('aria-current', 'page')
   })
 
@@ -44,7 +44,7 @@ describe('Breadcrumbs', () => {
    * The last item is the current page even when it has a link target.
    */
   it('never links the current page', async () => {
-    await renderBreadcrumbs({ items: [{ label: 'Details', to: '/dashboard' }] })
+    await renderBreadcrumbs({ items: [{ label: 'Details', to: '/overview' }] })
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })

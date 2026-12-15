@@ -12,15 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as PublicRouteRouteImport } from './routes/_public/route'
-import { Route as AppAccountRouteImport } from './routes/_app/account'
-import { Route as AppAnalyticsRouteImport } from './routes/_app/analytics'
-import { Route as AppAutomationsRouteImport } from './routes/_app/automations'
-import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
-import { Route as AppHealthRouteImport } from './routes/_app/health'
-import { Route as AppReportsRouteImport } from './routes/_app/reports'
-import { Route as AppRunsRouteImport } from './routes/_app/runs'
-import { Route as AppSchedulesRouteImport } from './routes/_app/schedules'
-import { Route as AppStatusRouteImport } from './routes/_app/status'
+import { Route as AppSplatRouteImport } from './routes/_app/$'
+import { Route as AppOverviewRouteImport } from './routes/_app/overview'
+import { Route as AppUsersRouteImport } from './routes/_app/users'
 import { Route as PublicLoginRouteImport } from './routes/_public/login'
 
 const IndexRoute = IndexRouteImport.update({
@@ -36,49 +30,19 @@ const PublicRouteRoute = PublicRouteRouteImport.update({
   id: '/_public',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppAccountRoute = AppAccountRouteImport.update({
-  id: '/account',
-  path: '/account',
+const AppSplatRoute = AppSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppAnalyticsRoute = AppAnalyticsRouteImport.update({
-  id: '/analytics',
-  path: '/analytics',
+const AppOverviewRoute = AppOverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppAutomationsRoute = AppAutomationsRouteImport.update({
-  id: '/automations',
-  path: '/automations',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppDashboardRoute = AppDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppHealthRoute = AppHealthRouteImport.update({
-  id: '/health',
-  path: '/health',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppReportsRoute = AppReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppRunsRoute = AppRunsRouteImport.update({
-  id: '/runs',
-  path: '/runs',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppSchedulesRoute = AppSchedulesRouteImport.update({
-  id: '/schedules',
-  path: '/schedules',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppStatusRoute = AppStatusRouteImport.update({
-  id: '/status',
-  path: '/status',
+const AppUsersRoute = AppUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const PublicLoginRoute = PublicLoginRouteImport.update({
@@ -89,28 +53,16 @@ const PublicLoginRoute = PublicLoginRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/account': typeof AppAccountRoute
-  '/analytics': typeof AppAnalyticsRoute
-  '/automations': typeof AppAutomationsRoute
-  '/dashboard': typeof AppDashboardRoute
-  '/health': typeof AppHealthRoute
-  '/reports': typeof AppReportsRoute
-  '/runs': typeof AppRunsRoute
-  '/schedules': typeof AppSchedulesRoute
-  '/status': typeof AppStatusRoute
+  '/$': typeof AppSplatRoute
+  '/overview': typeof AppOverviewRoute
+  '/users': typeof AppUsersRoute
   '/login': typeof PublicLoginRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/account': typeof AppAccountRoute
-  '/analytics': typeof AppAnalyticsRoute
-  '/automations': typeof AppAutomationsRoute
-  '/dashboard': typeof AppDashboardRoute
-  '/health': typeof AppHealthRoute
-  '/reports': typeof AppReportsRoute
-  '/runs': typeof AppRunsRoute
-  '/schedules': typeof AppSchedulesRoute
-  '/status': typeof AppStatusRoute
+  '/$': typeof AppSplatRoute
+  '/overview': typeof AppOverviewRoute
+  '/users': typeof AppUsersRoute
   '/login': typeof PublicLoginRoute
 }
 export interface FileRoutesById {
@@ -118,58 +70,24 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteRouteWithChildren
   '/_public': typeof PublicRouteRouteWithChildren
-  '/_app/account': typeof AppAccountRoute
-  '/_app/analytics': typeof AppAnalyticsRoute
-  '/_app/automations': typeof AppAutomationsRoute
-  '/_app/dashboard': typeof AppDashboardRoute
-  '/_app/health': typeof AppHealthRoute
-  '/_app/reports': typeof AppReportsRoute
-  '/_app/runs': typeof AppRunsRoute
-  '/_app/schedules': typeof AppSchedulesRoute
-  '/_app/status': typeof AppStatusRoute
+  '/_app/$': typeof AppSplatRoute
+  '/_app/overview': typeof AppOverviewRoute
+  '/_app/users': typeof AppUsersRoute
   '/_public/login': typeof PublicLoginRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/account'
-    | '/analytics'
-    | '/automations'
-    | '/dashboard'
-    | '/health'
-    | '/reports'
-    | '/runs'
-    | '/schedules'
-    | '/status'
-    | '/login'
+  fullPaths: '/' | '/$' | '/overview' | '/users' | '/login'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/account'
-    | '/analytics'
-    | '/automations'
-    | '/dashboard'
-    | '/health'
-    | '/reports'
-    | '/runs'
-    | '/schedules'
-    | '/status'
-    | '/login'
+  to: '/' | '/$' | '/overview' | '/users' | '/login'
   id:
     | '__root__'
     | '/'
     | '/_app'
     | '/_public'
-    | '/_app/account'
-    | '/_app/analytics'
-    | '/_app/automations'
-    | '/_app/dashboard'
-    | '/_app/health'
-    | '/_app/reports'
-    | '/_app/runs'
-    | '/_app/schedules'
-    | '/_app/status'
+    | '/_app/$'
+    | '/_app/overview'
+    | '/_app/users'
     | '/_public/login'
   fileRoutesById: FileRoutesById
 }
@@ -202,67 +120,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/account': {
-      id: '/_app/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof AppAccountRouteImport
+    '/_app/$': {
+      id: '/_app/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof AppSplatRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/analytics': {
-      id: '/_app/analytics'
-      path: '/analytics'
-      fullPath: '/analytics'
-      preLoaderRoute: typeof AppAnalyticsRouteImport
+    '/_app/overview': {
+      id: '/_app/overview'
+      path: '/overview'
+      fullPath: '/overview'
+      preLoaderRoute: typeof AppOverviewRouteImport
       parentRoute: typeof AppRouteRoute
     }
-    '/_app/automations': {
-      id: '/_app/automations'
-      path: '/automations'
-      fullPath: '/automations'
-      preLoaderRoute: typeof AppAutomationsRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/dashboard': {
-      id: '/_app/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AppDashboardRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/health': {
-      id: '/_app/health'
-      path: '/health'
-      fullPath: '/health'
-      preLoaderRoute: typeof AppHealthRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/reports': {
-      id: '/_app/reports'
-      path: '/reports'
-      fullPath: '/reports'
-      preLoaderRoute: typeof AppReportsRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/runs': {
-      id: '/_app/runs'
-      path: '/runs'
-      fullPath: '/runs'
-      preLoaderRoute: typeof AppRunsRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/schedules': {
-      id: '/_app/schedules'
-      path: '/schedules'
-      fullPath: '/schedules'
-      preLoaderRoute: typeof AppSchedulesRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/status': {
-      id: '/_app/status'
-      path: '/status'
-      fullPath: '/status'
-      preLoaderRoute: typeof AppStatusRouteImport
+    '/_app/users': {
+      id: '/_app/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof AppUsersRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_public/login': {
@@ -276,27 +152,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteRouteChildren {
-  AppAccountRoute: typeof AppAccountRoute
-  AppAnalyticsRoute: typeof AppAnalyticsRoute
-  AppAutomationsRoute: typeof AppAutomationsRoute
-  AppDashboardRoute: typeof AppDashboardRoute
-  AppHealthRoute: typeof AppHealthRoute
-  AppReportsRoute: typeof AppReportsRoute
-  AppRunsRoute: typeof AppRunsRoute
-  AppSchedulesRoute: typeof AppSchedulesRoute
-  AppStatusRoute: typeof AppStatusRoute
+  AppSplatRoute: typeof AppSplatRoute
+  AppOverviewRoute: typeof AppOverviewRoute
+  AppUsersRoute: typeof AppUsersRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
-  AppAccountRoute: AppAccountRoute,
-  AppAnalyticsRoute: AppAnalyticsRoute,
-  AppAutomationsRoute: AppAutomationsRoute,
-  AppDashboardRoute: AppDashboardRoute,
-  AppHealthRoute: AppHealthRoute,
-  AppReportsRoute: AppReportsRoute,
-  AppRunsRoute: AppRunsRoute,
-  AppSchedulesRoute: AppSchedulesRoute,
-  AppStatusRoute: AppStatusRoute,
+  AppSplatRoute: AppSplatRoute,
+  AppOverviewRoute: AppOverviewRoute,
+  AppUsersRoute: AppUsersRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(

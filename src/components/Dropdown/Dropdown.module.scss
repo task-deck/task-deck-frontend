@@ -66,16 +66,20 @@ Label, helper text and error text styles come from the Typography component
 }
 
 /* ---------- Option list ---------- */
+// Shown as a popover in the browser's top layer, so ancestors with overflow (modal
+// body, table card) can't clip it. top / bottom / left / width are set inline from
+// the trigger's position (see Dropdown.tsx); `inset: auto` and `margin: 0` undo the
+// browser's default centred popover placement.
 .list {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  left: 0;
-  z-index: 20;
+  position: fixed;
+  inset: auto;
+  z-index: 80; // only used where the popover API is missing (no top layer)
+  box-sizing: border-box;
   max-height: 240px; // LIST_MAX_HEIGHT in Dropdown.tsx
   margin: 0;
   padding: 0.25rem 0;
   overflow-y: auto;
+  color: inherit;
   list-style: none;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
@@ -84,9 +88,9 @@ Label, helper text and error text styles come from the Typography component
   animation: list-in 100ms ease-out;
 }
 
+// Opening upwards: slide in from below instead.
 .listTop {
-  top: auto;
-  bottom: calc(100% + 4px);
+  animation-name: list-in-up;
 }
 
 .option {
@@ -141,6 +145,13 @@ Label, helper text and error text styles come from the Typography component
   from {
     opacity: 0;
     transform: translateY(-2px);
+  }
+}
+
+@keyframes list-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
   }
 }
 
