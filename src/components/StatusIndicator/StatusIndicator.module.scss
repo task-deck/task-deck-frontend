@@ -1,0 +1,43 @@
+/**
+------------------------------------------------------
+styles specific to the StatusIndicator component
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+------------------------------------------------------
+**/
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem; // commonSpacing.gap.xs
+  font-weight: 700;
+  white-space: nowrap;
+
+  &::before {
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    content: '';
+    background: currentColor;
+    border-radius: 1px; // radius.hairline
+  }
+}
+
+.success {
+  color: var(--success);
+}
+
+.warning {
+  color: var(--warning);
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.info {
+  color: var(--info);
+}
+
+.neutral {
+  color: var(--text-muted);
+}

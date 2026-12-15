@@ -1,30 +1,18 @@
 /**
- * Main navigation entries. `to` is type-checked against the route tree,
- * so a typo or a deleted route fails the build.
+ * Builds the left nav from the backend's modules: label, path and order come
+ * straight from the API, the icon from its `icon` key (see navIcons.ts). A
+ * module the frontend has never seen still gets a nav entry, and its page shows
+ * a "Coming soon" placeholder until one is built (src/routes/_app/$.tsx).
  *
  */
 
-import {
-  Activity,
-  CalendarDays,
-  ChartColumn,
-  Clock,
-  Cog,
-  FileText,
-  LayoutGrid,
-  TriangleAlert,
-  User,
-} from 'lucide-react'
 import type { NavItem } from '@/components/LeftNav'
+import type { AppModule } from '@/store/auth'
+import { getModuleIcon } from './navIcons'
 
-export const navItems: readonly NavItem[] = [
-  { to: '/dashboard', label: 'Overview', icon: LayoutGrid },
-  { to: '/automations', label: 'Automations', icon: Cog },
-  { to: '/runs', label: 'Run History', icon: Clock },
-  { to: '/analytics', label: 'Analytics', icon: ChartColumn },
-  { to: '/reports', label: 'Reports & Results', icon: FileText },
-  { to: '/schedules', label: 'Schedules', icon: CalendarDays },
-  { to: '/health', label: 'Health', icon: Activity },
-  { to: '/status', label: 'Service status', icon: TriangleAlert },
-  { to: '/account', label: 'Account', icon: User },
-]
+export const getNavItems = (modules: readonly AppModule[]): NavItem[] =>
+  modules.map(({ path, label, icon }) => ({
+    to: path,
+    label,
+    icon: getModuleIcon(icon),
+  }))

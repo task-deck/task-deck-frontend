@@ -3,7 +3,8 @@
  * on the right for any controls (Dropdowns, date pickers, toggles, buttons, ...).
  * The search input is controlled; action controls manage their own state.
  * Responds to its own width: when wide, everything stays on one row (controls shrink,
- * then the bar scrolls); when narrow, search takes a full row and actions wrap below.
+ * then wrap to the next line); when narrow, search takes a full row and actions wrap below.
+ * The bar never scrolls, so Dropdown option lists inside it are not clipped.
  *
  * Pass it to DataTable's `toolbar` prop to render it inside the table card.
  * For expensive filtering, pass the raw value here and filter with
@@ -47,6 +48,12 @@ interface TableToolbarProps {
   searchLabel?: string
   /** Controls rendered on the right side, e.g. one or more Dropdowns. */
   actions?: ReactNode
+  /**
+   * Make the search and the action controls fill the whole row (search a little
+   * wider than each control); buttons keep their natural size.
+   * By default, controls keep a fixed width and sit at the right.
+   */
+  stretch?: boolean
   className?: string
   searchRef?: Ref<HTMLInputElement>
 }
@@ -57,13 +64,14 @@ function TableToolbar({
   searchPlaceholder = 'Search…',
   searchLabel = 'Search',
   actions,
+  stretch,
   className,
   searchRef,
 }: TableToolbarProps) {
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => onSearchChange(event.target.value)
 
   return (
-    <div role="search" className={clsx(styles.toolbar, className)}>
+    <div role="search" className={clsx(styles.toolbar, stretch && styles.stretch, className)}>
       <div className={styles.bar}>
         <input
           ref={searchRef}

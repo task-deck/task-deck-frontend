@@ -9,7 +9,7 @@ import styles from './LeftNav.module.scss'
 
 const items = [
   { to: '/', label: 'Overview', icon: LayoutGrid },
-  { to: '/dashboard', label: 'Run History', icon: Clock },
+  { to: '/overview', label: 'Run History', icon: Clock },
 ] as const
 
 /** Renders the nav inside a router, because the items use Link. */
@@ -55,7 +55,7 @@ describe('LeftNav', () => {
 
     const overview = screen.getByRole('link', { name: 'Overview' })
     const history = screen.getByRole('link', { name: 'Run History' })
-    expect(history).toHaveAttribute('href', '/dashboard')
+    expect(history).toHaveAttribute('href', '/overview')
     expect(overview).toHaveAttribute('aria-current', 'page')
     expect(overview).toHaveClass(styles.linkActive)
     expect(history).not.toHaveClass(styles.linkActive)

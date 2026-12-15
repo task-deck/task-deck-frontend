@@ -4,7 +4,8 @@
  *
  */
 
-export const getSafeRedirect = (target: string | undefined, fallback = '/dashboard'): string =>
+/** "/" sends signed-in users on to their first module. */
+export const getSafeRedirect = (target: string | undefined, fallback = '/'): string =>
   target?.startsWith('/') && !target.startsWith('//') && !target.startsWith('/\\')
     ? target
     : fallback

@@ -37,7 +37,7 @@ const invoiceIntake = {
   version: '0.9.1',
   status: 'unavailable',
   statusNote:
-    'Temporarily unavailable while FlowPilot completes planned maintenance for invoice intake.',
+    'Temporarily unavailable while TaskDeck completes planned maintenance for invoice intake.',
 } satisfies Automation
 
 const meta = {

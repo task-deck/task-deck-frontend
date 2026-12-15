@@ -1,0 +1,147 @@
+/**
+------------------------------------------------------
+styles specific to the Modal component
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+Mobile first: near full width with stacked actions, centered with a max width from breakpoints.sm up.
+------------------------------------------------------
+**/
+
+@use '../../styles/breakpoints' as *;
+
+// Stop the page scrolling behind an open modal.
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.dialog {
+  z-index: 60;
+  width: calc(100% - 1.5rem);
+  max-width: 36rem;
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 3px; // radius.lg
+  box-shadow: var(--shadow-lg);
+
+  &[open] {
+    display: flex;
+    animation: modal-in 140ms ease-out;
+  }
+
+  &::backdrop {
+    background: rgba(28, 31, 38, 0.55); // staticColors.modalOverlay
+  }
+
+  @include up(sm) {
+    width: calc(100% - 3rem);
+    max-height: calc(100dvh - 4rem);
+  }
+}
+
+.sm {
+  max-width: 28rem;
+}
+
+.md {
+  max-width: 36rem;
+}
+
+.lg {
+  max-width: 48rem;
+}
+
+.surface {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  background: var(--bg-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.close {
+  @include touch-target;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: var(--text-secondary);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 3px; // radius.lg
+
+  @include can-hover {
+    &:hover {
+      color: var(--text);
+      background: var(--bg-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+// Stacked full width on phones (primary action on top), a right-aligned row from sm up.
+.footer {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column-reverse;
+  gap: 0.65rem; // commonSpacing.gap.lg
+  padding: 0.85rem 1.25rem;
+  background: var(--bg-muted);
+  border-top: 1px solid var(--border);
+
+  > * {
+    width: 100%;
+  }
+
+  @include up(sm) {
+    flex-direction: row;
+    justify-content: flex-end;
+
+    > * {
+      width: auto;
+    }
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation: none;
+  }
+}

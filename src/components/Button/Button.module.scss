@@ -73,6 +73,25 @@ Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
   }
 }
 
+// Text-only action, e.g. row actions in a table.
+.ghost {
+  padding-inline: 0.4rem;
+  color: var(--link);
+  background: transparent;
+
+  @include can-hover {
+    &:hover:not(:disabled) {
+      color: var(--link-hover);
+      background: var(--bg-hover);
+    }
+  }
+
+  &:disabled:not(.loading) {
+    background: transparent;
+    border-color: transparent;
+  }
+}
+
 /* ---------- Modifiers ---------- */
 .fullWidth {
   width: 100%;
