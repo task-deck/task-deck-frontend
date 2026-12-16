@@ -15,22 +15,32 @@ Label, helper text and error text styles come from the Typography component
   gap: 0.45rem; // commonSpacing.gap.md
 }
 
+.control {
+  position: relative;
+}
+
+// Eye button inside the input, on the right: full input height, 44px wide on touch screens.
 .toggle {
-  @include touch-target;
-  align-self: flex-end;
+  position: absolute;
+  inset-block: 1px; // inside the input's border
+  inset-inline-end: 1px;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
   padding: 0;
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: var(--link);
+  color: var(--text-secondary);
   cursor: pointer;
   background: none;
   border: 0;
   border-radius: 2px; // radius.sm
 
+  @media (pointer: coarse) {
+    width: $touch-target;
+  }
+
   @include can-hover {
     &:hover:not(:disabled) {
-      color: var(--link-hover);
-      text-decoration: underline;
+      color: var(--text);
     }
   }
 
@@ -53,6 +63,20 @@ Label, helper text and error text styles come from the Typography component
 
 .input {
   @include control;
+
+  // Hide Edge's own reveal button: the eye toggle does that job.
+  &::-ms-reveal {
+    display: none;
+  }
+
+  // Keep the text clear of the eye button.
+  .hasToggle & {
+    padding-inline-end: 2.75rem;
+
+    @media (pointer: coarse) {
+      padding-inline-end: calc(#{$touch-target} + 0.25rem);
+    }
+  }
 
   &::placeholder {
     color: var(--text-muted);

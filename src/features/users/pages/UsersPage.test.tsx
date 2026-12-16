@@ -93,9 +93,61 @@ const resendInvitation = (userId: string): Response => {
   return Response.json(updated)
 }
 
+/**
+ * Fake POST /users/{id}/deactivate: 404 unknown user, 400 already deactivated,
+ * 409 last active Workflow Admin, else the user (without invited_at, as the API sends it).
+ */
+const deactivate = (userId: string): Response => {
+  const user = directory.find((item) => item.id === userId)
+  if (!user) return Response.json({ detail: 'User not found' }, { status: 404 })
+  if (user.status === 'deactivated') {
+    return Response.json({ detail: 'User is already deactivated' }, { status: 400 })
+  }
+  const isLastAdmin =
+    user.role === 'workflow_admin' &&
+    !directory.some(
+      (item) => item.id !== userId && item.role === 'workflow_admin' && item.status === 'active',
+    )
+  if (isLastAdmin) {
+    return Response.json(
+      { detail: 'Cannot deactivate the last active Workflow Administrator.' },
+      { status: 409 },
+    )
+  }
+  const updated = { ...user, status: 'deactivated' }
+  directory = directory.map((item) => (item.id === userId ? updated : item))
+  return Response.json({ ...updated, invited_at: undefined })
+}
+
+/**
+ * Fake POST /users/{id}/activate: 404 unknown user, 400 not deactivated. A user
+ * who never accepted their invitation (invited_at set, never signed in) returns
+ * to invited with a fresh invitation; anyone else to active.
+ */
+const activate = (userId: string): Response => {
+  const user = directory.find((item) => item.id === userId)
+  if (!user) return Response.json({ detail: 'User not found' }, { status: 404 })
+  if (user.status !== 'deactivated') {
+    return Response.json({ detail: 'User is not deactivated' }, { status: 400 })
+  }
+  const neverAccepted = user.invited_at !== null && user.last_login_at === null
+  const updated = neverAccepted
+    ? { ...user, status: 'invited', invited_at: '2026-12-16T09:00:00+00:00' }
+    : { ...user, status: 'active' }
+  directory = directory.map((item) => (item.id === userId ? updated : item))
+  return Response.json({ ...updated, invited_at: undefined })
+}
+
+const userActions: Record<string, (userId: string) => Response> = {
+  'resend-invitation': resendInvitation,
+  deactivate,
+  activate,
+}
+
 const mockUsersResponse = (url: URL, init?: RequestInit): Response => {
-  const resend = url.pathname.match(/^\/users\/([^/]+)\/resend-invitation$/)
-  if (resend && init?.method === 'POST') return resendInvitation(decodeURIComponent(resend[1]))
+  const action = url.pathname.match(/^\/users\/([^/]+)\/([^/]+)$/)
+  if (action && init?.method === 'POST' && action[2] in userActions)
+    return userActions[action[2]](decodeURIComponent(action[1]))
   if (url.pathname === '/users/roles') return Response.json(apiRoles)
   if (url.pathname === '/users/invitations' && init?.method === 'POST')
     return createInvitation(init)
@@ -257,20 +309,143 @@ describe('UsersPage', () => {
 
   /**
    * @test
-   * A row action updates that row and shows a toast.
+   * Deactivate posts to /users/{id}/deactivate, replaces the row with the API's
+   * user and shows a toast, without reloading the page.
    */
-  it('deactivates a user', async () => {
-    mockUsersApi()
+  it('deactivates a user through the API', async () => {
+    const fetchMock = mockUsersApi()
+    await renderPage()
+
+    const deactivateSam = screen.getByRole('button', { name: 'Deactivate: Sam Okonkwo' })
+    fireEvent.click(deactivateSam)
+    expect(deactivateSam).toBeDisabled()
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'User deactivatedsam.okonkwo@acme.com can no longer sign in.',
+    )
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/users\/user-2\/deactivate$/),
+      expect.objectContaining({ method: 'POST', credentials: 'include' }),
+    )
+    const sam = screen.getByText('Sam Okonkwo').closest('tr')!
+    expect(sam).toHaveTextContent('Deactivated')
+    expect(within(sam).getByRole('button', { name: 'Activate: Sam Okonkwo' })).toBeEnabled()
+    expect(usersQueries(fetchMock)).toHaveLength(1)
+  })
+
+  /**
+   * @test
+   * 409 (last active Workflow Admin) shows the API's message and leaves the row
+   * as it was: it is not out of date, so no reload.
+   */
+  it('keeps the last active Workflow Admin', async () => {
+    const fetchMock = mockUsersApi()
     await renderPage()
 
     fireEvent.click(screen.getByRole('button', { name: 'Deactivate: Alex Rivera' }))
 
-    expect(await screen.findByRole('status', {}, { timeout: 2000 })).toHaveTextContent(
-      'User deactivated',
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Cannot deactivate the last active Workflow Administrator.',
     )
     const alex = screen.getByText('Alex Rivera').closest('tr')!
-    expect(alex).toHaveTextContent('Deactivated')
-    expect(within(alex).getByRole('button', { name: 'Activate: Alex Rivera' })).toBeEnabled()
+    expect(alex).toHaveTextContent('Active')
+    expect(within(alex).getByRole('button', { name: 'Deactivate: Alex Rivera' })).toBeEnabled()
+    expect(usersQueries(fetchMock)).toHaveLength(1)
+  })
+
+  /**
+   * @test
+   * 400 (already deactivated elsewhere) shows the API's message and reloads,
+   * so the row shows the user's real status.
+   */
+  it('reloads when a deactivate finds the row out of date', async () => {
+    const fetchMock = mockUsersApi()
+    await renderPage()
+    directory = directory.map((user) =>
+      user.id === 'user-3' ? { ...user, status: 'deactivated' } : user,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Deactivate: morgan.chen' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('User is already deactivated')
+    await waitFor(() => expect(usersQueries(fetchMock)).toHaveLength(2))
+    const morgan = screen.getByText('morgan.chen').closest('tr')!
+    await waitFor(() => expect(morgan).toHaveTextContent('Deactivated'))
+  })
+
+  /**
+   * @test
+   * Activate posts to /users/{id}/activate and a user who had signed in before
+   * is active again, without reloading the page.
+   */
+  it('activates a user through the API', async () => {
+    directory = directory.map((user) =>
+      user.id === 'user-1' ? { ...user, status: 'deactivated' } : user,
+    )
+    const fetchMock = mockUsersApi()
+    await renderPage()
+
+    const activateAlex = screen.getByRole('button', { name: 'Activate: Alex Rivera' })
+    fireEvent.click(activateAlex)
+    expect(activateAlex).toBeDisabled()
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'User activatedalex.rivera@acme.com can sign in again.',
+    )
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/users\/user-1\/activate$/),
+      expect.objectContaining({ method: 'POST', credentials: 'include' }),
+    )
+    const alex = screen.getByText('Alex Rivera').closest('tr')!
+    expect(alex).toHaveTextContent('Active')
+    expect(within(alex).getByRole('button', { name: 'Deactivate: Alex Rivera' })).toBeEnabled()
+    expect(usersQueries(fetchMock)).toHaveLength(1)
+  })
+
+  /**
+   * @test
+   * A user deactivated before accepting their invitation comes back as invited,
+   * and the toast says a new invitation was sent.
+   */
+  it('reinvites a user who never accepted their invitation', async () => {
+    directory = directory.map((user) =>
+      user.id === 'user-2'
+        ? { ...user, status: 'deactivated', invited_at: '2026-12-01T09:00:00+00:00' }
+        : user,
+    )
+    mockUsersApi()
+    await renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Activate: Sam Okonkwo' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'User reactivatedA new invitation was sent to sam.okonkwo@acme.com.',
+    )
+    const sam = screen.getByText('Sam Okonkwo').closest('tr')!
+    expect(sam).toHaveTextContent('Invited')
+    expect(within(sam).getByRole('button', { name: 'Resend invite: Sam Okonkwo' })).toBeEnabled()
+  })
+
+  /**
+   * @test
+   * 400 (activated elsewhere meanwhile) shows the API's message and reloads.
+   */
+  it('reloads when an activate finds the row out of date', async () => {
+    directory = directory.map((user) =>
+      user.id === 'user-3' ? { ...user, status: 'deactivated' } : user,
+    )
+    const fetchMock = mockUsersApi()
+    await renderPage()
+    directory = directory.map((user) =>
+      user.id === 'user-3' ? { ...user, status: 'active' } : user,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Activate: morgan.chen' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('User is not deactivated')
+    await waitFor(() => expect(usersQueries(fetchMock)).toHaveLength(2))
+    const morgan = screen.getByText('morgan.chen').closest('tr')!
+    await waitFor(() => expect(morgan).toHaveTextContent('Active'))
   })
 
   /**

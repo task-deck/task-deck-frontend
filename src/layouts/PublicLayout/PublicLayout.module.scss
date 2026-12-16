@@ -156,7 +156,7 @@ Mobile first: stacked with a compact hero, side by side from lg.
     border-top: 1px solid rgba(255, 255, 255, 0.05); // loginColors.previewCard.borderFaint
   }
 
-  &[data-status='running'] {
+  &[data-highlight] {
     background: rgba(107, 157, 232, 0.06); // loginColors.previewCard.highlight
   }
 
@@ -183,19 +183,19 @@ Mobile first: stacked with a compact hero, side by side from lg.
   border: 1px solid;
   border-radius: 2px; // radius.sm
 
-  [data-status='completed'] & {
+  [data-tone='success'] & {
     color: #7dcea0; // loginColors.pills.green
     background: rgba(61, 154, 100, 0.12);
     border-color: rgba(61, 154, 100, 0.45);
   }
 
-  [data-status='running'] & {
+  [data-tone='info'] & {
     color: #9ec0f0; // loginColors.pills.blue
     background: rgba(107, 157, 232, 0.12);
     border-color: rgba(107, 157, 232, 0.45);
   }
 
-  [data-status='failed'] & {
+  [data-tone='danger'] & {
     color: #e8a0a0; // loginColors.pills.red
     background: rgba(224, 112, 112, 0.12);
     border-color: rgba(224, 112, 112, 0.45);
