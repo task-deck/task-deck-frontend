@@ -1,0 +1,68 @@
+/**
+------------------------------------------------------
+styles specific to the AcceptInvitationPage (prototype: accept-invitation.html)
+Values come from src/constants/styles.ts (colors via applyTheme CSS variables)
+Heading, lead, label and workspace sizes are the Typography defaults, which
+mirror the prototype's .login-card-heading, .login-lead, .field label and
+.login-workspace, so the header needs no overrides.
+------------------------------------------------------
+**/
+
+@use '../../../styles/breakpoints' as *;
+
+// .login-form
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+// .login-panel-head
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem; // commonSpacing.gap.xs
+  margin-bottom: 0.6rem;
+}
+
+// Takes focus when the view changes (screen readers announce it); not interactive, so no ring.
+.title:focus {
+  outline: none;
+}
+
+// Password field + requirements checklist
+.passwordGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+// Phones: 16px inputs, so iOS doesn't zoom in on focus.
+.form input {
+  @include down(md) {
+    font-size: 1rem;
+  }
+}
+
+// "Already activated? Sign in": .login-lead, 1.25rem below the form
+.footer {
+  margin-top: 1.25rem;
+}
+
+.link {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  border-radius: 2px; // radius.sm
+
+  @include can-hover {
+    &:hover {
+      color: var(--link-hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+}

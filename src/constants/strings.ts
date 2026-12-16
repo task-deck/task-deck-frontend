@@ -13,31 +13,101 @@ export const workspace = {
   name: 'Acme Manufacturing',
 } as const
 
-export type RunPreviewStatus = 'completed' | 'running' | 'failed'
+/** Colour of a status pill in the hero preview. */
+export type PreviewTone = 'success' | 'info' | 'danger'
 
-export interface RunPreviewItem {
+export interface PreviewRow {
   id: string
   name: string
-  status: RunPreviewStatus
+  status: string
+  tone: PreviewTone
+  /** Tinted background, to draw the eye to one row. */
+  highlight?: boolean
 }
 
-/** Hero panel on the signed-out pages (PublicLayout). */
-export const publicLayoutStrings = {
-  heroTitleLines: ['Run the work.', 'Track the outcome.'],
-  heroBody: 'Approved automations, clear status, and results your team can trust.',
+/**
+ * Hero panel content on a signed-out page (PublicLayout). A route picks its own
+ * with `staticData.publicHero`; the rest show the sign-in hero.
+ */
+export interface PublicHero {
+  titleLines: readonly string[]
+  body: string
+  previewTitle: string
+  /** Sample rows. Decorative only. */
+  previewRows: readonly PreviewRow[]
+}
+
+/** Sign-in hero: sample run history. */
+export const signInHero: PublicHero = {
+  titleLines: ['Run the work.', 'Track the outcome.'],
+  body: 'Approved automations, clear status, and results your team can trust.',
   previewTitle: `${workspace.name} / Run history`,
-  statusLabels: {
-    completed: 'Completed',
-    running: 'Running',
-    failed: 'Failed',
-  } satisfies Record<RunPreviewStatus, string>,
-  /** Sample run history. Decorative only. */
-  runPreview: [
-    { id: 'JOB-000018', name: 'Oracle EBS Report', status: 'completed' },
-    { id: 'JOB-000021', name: 'Inventory Reorder', status: 'running' },
-    { id: 'JOB-000014', name: 'Product Sales Entry', status: 'failed' },
-    { id: 'JOB-000020', name: 'HR Timesheet Export', status: 'completed' },
-  ] satisfies RunPreviewItem[],
+  previewRows: [
+    { id: 'JOB-000018', name: 'Oracle EBS Report', status: 'Completed', tone: 'success' },
+    {
+      id: 'JOB-000021',
+      name: 'Inventory Reorder',
+      status: 'Running',
+      tone: 'info',
+      highlight: true,
+    },
+    { id: 'JOB-000014', name: 'Product Sales Entry', status: 'Failed', tone: 'danger' },
+    { id: 'JOB-000020', name: 'HR Timesheet Export', status: 'Completed', tone: 'success' },
+  ],
+}
+
+/** Accept-invitation hero: sample users list. */
+export const invitationHero: PublicHero = {
+  titleLines: ["You're invited.", 'Activate your access.'],
+  body: 'Set a password to join your workspace and start running approved automations.',
+  previewTitle: `${workspace.name} / Users`,
+  previewRows: [
+    { id: 'USR-0004', name: 'Sam Okonkwo', status: 'Invited', tone: 'info' },
+    { id: 'USR-0005', name: 'Priya Nair', status: 'Invited', tone: 'info', highlight: true },
+    { id: 'USR-0002', name: 'Jordan Lee', status: 'Active', tone: 'success' },
+    { id: 'USR-0003', name: 'Morgan Chen', status: 'Active', tone: 'success' },
+  ],
+}
+
+/** Minimum password length, as the API enforces it. */
+export const PASSWORD_MIN_LENGTH = 8
+
+/** Checklist under a new-password field (features/auth/passwordRules.ts). */
+export const passwordRuleStrings = {
+  listLabel: 'Password requirements',
+  length: `At least ${PASSWORD_MIN_LENGTH} characters`,
+  upper: 'One uppercase letter',
+  lower: 'One lowercase letter',
+  number: 'One number',
+  symbol: 'One special character',
+  /** Read after each rule by screen readers. */
+  met: ' (met)',
+  notMet: ' (not met)',
+} as const
+
+export const acceptInvitationStrings = {
+  title: 'Accept invitation',
+  lead: 'Choose a password to activate your account. You can sign in afterward.',
+  passwordLabel: 'Password',
+  passwordPlaceholder: `At least ${PASSWORD_MIN_LENGTH} characters`,
+  confirmLabel: 'Confirm password',
+  submit: 'Activate account',
+  alreadyActivated: 'Already activated?',
+  signIn: 'Sign in',
+  success: {
+    title: 'Account activated',
+    lead: 'Your password is set. Sign in to start using your workspace.',
+  },
+  invalidLink: {
+    title: 'Invitation link not valid',
+    lead: 'This link has expired, was already used, or is no longer active. Ask your Workflow Administrator to send a new invitation.',
+  },
+  errors: {
+    weakPassword: 'Meet every password requirement below.',
+    mismatch: "Passwords don't match.",
+    network: "Can't reach the server. Check your connection and try again.",
+    generic: 'Something went wrong while activating your account. Try again.',
+  },
 } as const
 
 export const loginStrings = {
@@ -176,6 +246,8 @@ export const usersStrings = {
     resentMessage: (email: string) => `Sent again to ${email}.`,
     activated: 'User activated',
     activatedMessage: (email: string) => `${email} can sign in again.`,
+    reinvited: 'User reactivated',
+    reinvitedMessage: (email: string) => `A new invitation was sent to ${email}.`,
     deactivated: 'User deactivated',
     deactivatedMessage: (email: string) => `${email} can no longer sign in.`,
     reset: 'Access reset',
