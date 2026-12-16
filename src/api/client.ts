@@ -21,10 +21,16 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 const REFRESH_PATH = '/auth/refresh'
 
 /**
- * Never refreshed and retried on 401: login (bad credentials), refresh itself (dead session)
- * and logout (only needs the refresh cookie; refreshing first would be wasted work).
+ * Never refreshed and retried on 401: login (bad credentials), refresh itself (dead session),
+ * logout (only needs the refresh cookie; refreshing first would be wasted work) and
+ * accept-invitation (signed out: a 401 means a bad link, not an expired session).
  */
-const NO_REFRESH_PATHS = new Set(['/auth/login', '/auth/logout', REFRESH_PATH])
+const NO_REFRESH_PATHS = new Set([
+  '/auth/login',
+  '/auth/logout',
+  '/auth/accept-invitation',
+  REFRESH_PATH,
+])
 
 export class ApiError extends Error {
   readonly status: number

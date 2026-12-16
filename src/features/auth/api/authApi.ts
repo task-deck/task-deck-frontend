@@ -79,3 +79,32 @@ export const getCurrentUser = async (): Promise<AuthSession> =>
 
 /** Revokes the refresh token and clears the auth cookies (204, empty body). */
 export const logout = (): Promise<void> => apiRequest<void>('/auth/logout', { method: 'POST' })
+
+export interface AcceptInvitationInput {
+  /** The `token` query parameter of the invitation email's link. */
+  token: string
+  password: string
+}
+
+/** Path of the accept-invitation endpoint. Signed out, so never refreshed (see api/client). */
+export const ACCEPT_INVITATION_PATH = '/auth/accept-invitation'
+
+const MOCK_LATENCY_MS = 350
+
+/**
+ * Sets the invited user's password and makes them active. Does not sign them in.
+ * Expected errors: 400 / 404 / 410 link invalid, used or expired; 422 password rejected.
+ *
+ * TODO(backend): no endpoint yet. Mocked: waits briefly and succeeds without
+ * saving anything. When it exists, replace the body with
+ * `apiRequest<void>(ACCEPT_INVITATION_PATH, { method: 'POST', body: { token, password } })`;
+ * the signature, and so the page, stay the same.
+ */
+export const acceptInvitation = async ({
+  token,
+  password,
+}: AcceptInvitationInput): Promise<void> => {
+  void token
+  void password
+  await new Promise((resolve) => setTimeout(resolve, MOCK_LATENCY_MS))
+}

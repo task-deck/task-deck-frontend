@@ -7,6 +7,7 @@
 
 import { createRouter } from '@tanstack/react-router'
 import { setSessionExpiredHandler } from '@/api/client'
+import type { PublicHero } from '@/constants/strings'
 import type { RouteHeaderOption } from '@/layouts/AppShell/useRouteHeader'
 import { routeTree } from '@/routeTree.gen'
 import { useAuthStore } from '@/store/auth'
@@ -46,5 +47,7 @@ declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
     /** Title and breadcrumbs shown in the AppHeader while this route is active. */
     header?: RouteHeaderOption
+    /** Hero panel content on a signed-out page (PublicLayout); defaults to the sign-in hero. */
+    publicHero?: PublicHero
   }
 }

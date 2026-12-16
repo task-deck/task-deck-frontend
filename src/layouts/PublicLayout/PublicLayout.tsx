@@ -2,16 +2,25 @@
  * Layout for signed-out pages: a dark brand / hero panel beside the page content.
  * Stacked on small screens (compact hero on top), side by side from lg.
  *
+ * The hero comes from the deepest matched route's `staticData.publicHero`
+ * (e.g. the accept-invitation page), else the sign-in hero.
+ *
  */
 
-import { Outlet } from '@tanstack/react-router'
+import { Outlet, useMatches } from '@tanstack/react-router'
 import { Activity } from 'lucide-react'
 import { Fragment } from 'react'
 import { BodyLarge, Display, Heading2, MonoLabel, MonoSmall, MonoXs } from '@/components/Typography'
-import { brand, publicLayoutStrings as strings } from '@/constants/strings'
+import { brand, signInHero, type PublicHero } from '@/constants/strings'
 import styles from './PublicLayout.module.scss'
 
+/** The hero of the deepest route that sets one. */
+const selectHero = (matches: { staticData: { publicHero?: PublicHero } }[]) =>
+  matches.findLast((match) => match.staticData.publicHero)?.staticData.publicHero
+
 export default function PublicLayout() {
+  const hero = useMatches({ select: selectHero }) ?? signInHero
+
   return (
     <div className={styles.layout}>
       <aside className={styles.hero}>
@@ -27,14 +36,14 @@ export default function PublicLayout() {
           </div>
 
           <Display as="p" className={styles.heroTitle}>
-            {strings.heroTitleLines.map((line, index) => (
+            {hero.titleLines.map((line, index) => (
               <Fragment key={line}>
                 {index > 0 && <br />}
                 {line}
               </Fragment>
             ))}
           </Display>
-          <BodyLarge className={styles.heroBody}>{strings.heroBody}</BodyLarge>
+          <BodyLarge className={styles.heroBody}>{hero.body}</BodyLarge>
 
           {/* Sample data, so hidden from assistive tech */}
           <div className={styles.preview} aria-hidden="true">
@@ -44,14 +53,19 @@ export default function PublicLayout() {
                 <span />
                 <span />
               </span>
-              <MonoXs>{strings.previewTitle}</MonoXs>
+              <MonoXs>{hero.previewTitle}</MonoXs>
             </div>
             <ul className={styles.previewList}>
-              {strings.runPreview.map((run) => (
-                <li key={run.id} className={styles.previewRow} data-status={run.status}>
-                  <MonoSmall className={styles.previewId}>{run.id}</MonoSmall>
-                  <span className={styles.previewName}>{run.name}</span>
-                  <MonoXs className={styles.pill}>{strings.statusLabels[run.status]}</MonoXs>
+              {hero.previewRows.map((row) => (
+                <li
+                  key={row.id}
+                  className={styles.previewRow}
+                  data-tone={row.tone}
+                  data-highlight={row.highlight || undefined}
+                >
+                  <MonoSmall className={styles.previewId}>{row.id}</MonoSmall>
+                  <span className={styles.previewName}>{row.name}</span>
+                  <MonoXs className={styles.pill}>{row.status}</MonoXs>
                 </li>
               ))}
             </ul>

@@ -43,7 +43,7 @@ describe('InputField', () => {
 
   /**
    * @test
-   * Password fields get a Show / Hide toggle that reveals the value.
+   * Password fields get an eye toggle inside the input that reveals the value.
    */
   it('toggles password visibility', () => {
     render(<InputField {...baseProps} type="password" />)
@@ -57,6 +57,44 @@ describe('InputField', () => {
 
     fireEvent.click(toggle)
     expect(input).toHaveAttribute('type', 'password')
+  })
+
+  /**
+   * @test
+   * Controlled: the toggle reports clicks and follows the passwordVisible prop.
+   */
+  it('lets the parent control password visibility', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <InputField
+        {...baseProps}
+        type="password"
+        passwordVisible={false}
+        onPasswordVisibleChange={onChange}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }))
+    expect(onChange).toHaveBeenCalledWith(true)
+
+    rerender(
+      <InputField
+        {...baseProps}
+        type="password"
+        passwordVisible
+        onPasswordVisibleChange={onChange}
+      />,
+    )
+    expect(screen.getByLabelText('Display name')).toHaveAttribute('type', 'text')
+    expect(screen.getByRole('button', { name: 'Hide password' })).toBeInTheDocument()
+  })
+
+  /**
+   * @test
+   * passwordToggle={false} leaves a password field without the eye.
+   */
+  it('can hide the password toggle', () => {
+    render(<InputField {...baseProps} type="password" passwordToggle={false} />)
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
   /**

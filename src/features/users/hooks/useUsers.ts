@@ -25,17 +25,31 @@ export type UsersLoadState = 'loading' | 'error' | 'ready'
 
 const actionRequests: Record<UserAction, (user: WorkspaceUser) => Promise<WorkspaceUser>> = {
   resend: usersApi.resendInvite,
-  activate: (user) => usersApi.setUserStatus(user, 'active'),
-  deactivate: (user) => usersApi.setUserStatus(user, 'deactivated'),
+  activate: usersApi.activateUser,
+  deactivate: usersApi.deactivateUser,
   resetAccess: usersApi.resetUserAccess,
 }
 
-const actionToasts: Record<UserAction, { title: string; message: (email: string) => string }> = {
+interface ActionToast {
+  title: string
+  message: (email: string) => string
+}
+
+const reinvitedToast: ActionToast = {
+  title: strings.toasts.reinvited,
+  message: strings.toasts.reinvitedMessage,
+}
+
+const actionToasts: Record<UserAction, ActionToast> = {
   resend: { title: strings.toasts.resent, message: strings.toasts.resentMessage },
   activate: { title: strings.toasts.activated, message: strings.toasts.activatedMessage },
   deactivate: { title: strings.toasts.deactivated, message: strings.toasts.deactivatedMessage },
   resetAccess: { title: strings.toasts.reset, message: strings.toasts.resetMessage },
 }
+
+/** Activating a user who never accepted their invitation returns them as invited, with a fresh email. */
+const toastFor = (action: UserAction, updated: WorkspaceUser) =>
+  action === 'activate' && updated.status === 'invited' ? reinvitedToast : actionToasts[action]
 
 const errorMessage = (error: unknown, fallback: string) =>
   error instanceof ApiError && error.message ? error.message : fallback
@@ -113,7 +127,7 @@ export function useUsers(query: UsersQuery) {
         updateUsers((items) => ({
           items: items.map((item) => (item.id === updated.id ? updated : item)),
         }))
-        const { title, message } = actionToasts[action]
+        const { title, message } = toastFor(action, updated)
         toast.success(title, message(updated.email))
       } catch (error) {
         toast.danger(strings.toasts.failed, errorMessage(error, strings.toasts.failedMessage))

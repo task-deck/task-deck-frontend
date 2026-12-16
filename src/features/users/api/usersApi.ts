@@ -6,12 +6,13 @@
  * GET /users/roles is live: the roles an admin may assign, in display order.
  * POST /users/invitations is live: creates the user as "invited" and emails them.
  * POST /users/{id}/resend-invitation is live: emails an invited user again.
+ * POST /users/{id}/deactivate is live: ends the user's access, keeps their record.
+ * POST /users/{id}/activate is live: restores a deactivated user.
  *
- * TODO(backend): activate / deactivate and reset access have no endpoints yet. They are mocked below: they wait briefly and return the user
- * as the API would, without saving anything (a refresh shows the real data).
- * The backend must enforce its rules (unique email, last active Workflow Admin).
- * When an endpoint exists, replace the mock body with `apiRequest` and `toUser`;
- * the signatures, and so the hook and page, stay the same.
+ * TODO(backend): reset access has no endpoint yet. It is mocked below: it waits
+ * briefly and returns the user as the API would, without saving anything (a
+ * refresh shows the real data). When the endpoint exists, replace the mock body
+ * with `apiRequest` and `toUser`; the signature, and so the hook and page, stay the same.
  */
 
 import { apiRequest } from '@/api/client'
@@ -25,7 +26,8 @@ interface UserResponse {
   role: string
   role_label: string | null
   status: string
-  invited_at: string | null
+  /** Absent from some responses, e.g. POST /users/{id}/deactivate. */
+  invited_at?: string | null
   last_login_at?: string | null
 }
 
@@ -111,6 +113,32 @@ export const resendInvite = async (user: WorkspaceUser): Promise<WorkspaceUser> 
     }),
   )
 
+/**
+ * Deactivates an active or invited user: their sessions end and any pending
+ * invitation or password-reset link stops working. Returns the user with
+ * status "deactivated".
+ * Errors: 400 already deactivated or own account, 403 not a Workflow Admin,
+ * 404 user not found, 409 last active Workflow Administrator.
+ */
+export const deactivateUser = async (user: WorkspaceUser): Promise<WorkspaceUser> =>
+  toUser(
+    await apiRequest<UserResponse>(`/users/${encodeURIComponent(user.id)}/deactivate`, {
+      method: 'POST',
+    }),
+  )
+
+/**
+ * Restores a deactivated user. Returns them as "active" if they had set a
+ * password, else as "invited" (the API emails a fresh invitation).
+ * Errors: 400 not deactivated, 403 not a Workflow Admin, 404 user not found.
+ */
+export const activateUser = async (user: WorkspaceUser): Promise<WorkspaceUser> =>
+  toUser(
+    await apiRequest<UserResponse>(`/users/${encodeURIComponent(user.id)}/activate`, {
+      method: 'POST',
+    }),
+  )
+
 /* ---------- Mocked until the endpoints exist (see TODO above) ---------- */
 
 const MOCK_LATENCY_MS = 350
@@ -118,14 +146,6 @@ const MOCK_LATENCY_MS = 350
 const delay = () => new Promise((resolve) => setTimeout(resolve, MOCK_LATENCY_MS))
 
 const nowIso = () => new Date().toISOString()
-
-export const setUserStatus = async (
-  user: WorkspaceUser,
-  status: 'active' | 'deactivated',
-): Promise<WorkspaceUser> => {
-  await delay()
-  return { ...user, status }
-}
 
 /** Signs the user out everywhere and sends a fresh invitation. */
 export const resetUserAccess = async (user: WorkspaceUser): Promise<WorkspaceUser> => {
