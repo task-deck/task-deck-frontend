@@ -6,10 +6,10 @@
  */
 
 import { createDataTableColumnHelper } from '@/components/DataTable'
+import DateTime from '@/components/DateTime'
 import StatusIndicator, { type StatusTone } from '@/components/StatusIndicator'
 import { MonoSmall } from '@/components/Typography'
 import { usersStrings as strings } from '@/constants/strings'
-import { formatDateTime } from '@/utils/formatDateTime'
 import type { UserAction, UserStatus, WorkspaceUser } from '../types'
 import UserRowActions from './UserRowActions'
 import actionStyles from './UserRowActions.module.scss'
@@ -54,7 +54,7 @@ export const createUserColumns = (onAction: (action: UserAction, user: Workspace
     column.accessor('lastLoginAt', {
       header: strings.columns.lastLogin,
       meta: { width: '15%' },
-      cell: (info) => formatDateTime(info.getValue()),
+      cell: (info) => <DateTime value={info.getValue()} />,
     }),
     column.display({
       id: 'actions',

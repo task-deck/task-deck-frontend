@@ -16,6 +16,13 @@ export interface AppModule {
 
 export type AuthScope = 'personal' | (string & {})
 
+/**
+ * How to show timestamps (the user's Account preference): `local` = the
+ * browser's time zone, `utc` = as the API sends them. Display only; API
+ * values are always UTC.
+ */
+export type TimezoneDisplay = 'local' | 'utc'
+
 export interface AuthUser {
   id: string
   username: string
@@ -26,6 +33,11 @@ export interface AuthUser {
   /** Role name for display, e.g. "Business User". */
   roleLabel: string
   scope: AuthScope
+  /**
+   * Read it through <DateTime /> or formatDateTime, never directly. Sessions
+   * persisted before this field existed lack it until GET /auth/me refreshes them.
+   */
+  timezoneDisplay: TimezoneDisplay
 }
 
 export interface AuthSession {
