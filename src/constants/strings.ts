@@ -94,9 +94,10 @@ export const acceptInvitationStrings = {
   submit: 'Activate account',
   alreadyActivated: 'Already activated?',
   signIn: 'Sign in',
-  success: {
-    title: 'Account activated',
-    lead: 'Your password is set. Sign in to start using your workspace.',
+  /** Toast raised on the way to /login after the account is activated. */
+  activated: {
+    title: 'Password updated',
+    message: 'Your account is active. Sign in with your new password.',
   },
   invalidLink: {
     title: 'Invitation link not valid',
@@ -254,5 +255,36 @@ export const usersStrings = {
     resetMessage: (email: string) => `A new invitation was prepared for ${email}.`,
     failed: 'Could not update',
     failedMessage: 'Try again.',
+  },
+} as const
+
+export const auditStrings = {
+  lead: 'Organizational activity in business language — sign-ins, executions, catalog changes, schedules, and user management. Infrastructure events are hidden.',
+  tableCaption: 'Activity',
+  searchLabel: 'Search activity',
+  searchPlaceholder: 'Search actor, activity, or resource…',
+  categoryFilter: 'Activity type',
+  outcomeFilter: 'Outcome',
+  allCategories: 'All activity',
+  allOutcomes: 'All outcomes',
+  hint: 'Activity rows are workspace records for operational review — not a tamper-proof forensic ledger.',
+  columns: {
+    when: 'When',
+    actor: 'Actor',
+    activity: 'Activity',
+    resource: 'Resource',
+    outcome: 'Outcome',
+    detail: 'Detail',
+  },
+  loading: 'Loading activity…',
+  loadError: {
+    title: "Couldn't load activity",
+    description: 'Check your connection and try again.',
+    retry: 'Try again',
+  },
+  empty: {
+    title: 'No activity matches',
+    description: 'Try clearing filters or choose a broader activity type.',
+    clearFilters: 'Clear filters',
   },
 } as const

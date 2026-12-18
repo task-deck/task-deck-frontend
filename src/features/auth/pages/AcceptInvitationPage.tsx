@@ -4,10 +4,10 @@
  * activates their account; they then sign in. Signed-out page: no app shell,
  * and the only way on is Sign in.
  *
- * Three views:
- * - form: password + confirm, checked here (length, match) before any request.
- * - success: account active, Sign in replaces this page in history so Back
- *   doesn't return to a used link.
+ * Two views:
+ * - form: password + confirm, checked here (rules, match) before any request.
+ *   On success a "Password updated" toast is raised and /login replaces this
+ *   page in history, so Back doesn't return to a used link.
  * - invalid: no token, or the API rejected it (expired, used, deactivated user).
  *
  */
@@ -23,6 +23,7 @@ import {
   PASSWORD_MIN_LENGTH,
   workspace,
 } from '@/constants/strings'
+import { toast } from '@/store/toast'
 import { acceptInvitation } from '../api/authApi'
 import PasswordRequirements from '../components/PasswordRequirements'
 import { meetsPasswordRules } from '../passwordRules'
@@ -30,7 +31,7 @@ import styles from './AcceptInvitationPage.module.scss'
 
 const routeApi = getRouteApi('/_public/accept-invitation')
 
-type View = 'form' | 'success' | 'invalid'
+type View = 'form' | 'invalid'
 
 /** Responses that mean the link itself is no good (expired, used, unknown, user deactivated). */
 const INVALID_LINK_STATUSES = new Set([400, 401, 403, 404, 410])
@@ -68,18 +69,26 @@ export default function AcceptInvitationPage() {
     setIsSubmitting(true)
     try {
       await acceptInvitation({ token, password })
-      setView('success')
     } catch (error) {
       if (error instanceof ApiError && error.status === 422 && error.fieldErrors.password) {
         setServerPasswordError(error.fieldErrors.password)
-      } else if (error instanceof ApiError && INVALID_LINK_STATUSES.has(error.status)) {
+      } else if (
+        error instanceof ApiError &&
+        (INVALID_LINK_STATUSES.has(error.status) ||
+          (error.status === 422 && error.fieldErrors.token))
+      ) {
         setView('invalid')
       } else {
         setFormError(error instanceof ApiError ? strings.errors.generic : strings.errors.network)
       }
-    } finally {
       setIsSubmitting(false)
+      return
     }
+    // The token is used up: leave the button loading (no second submit) while
+    // /login replaces this page. The Toaster lives in RootLayout, so the toast
+    // survives the navigation.
+    toast.success(strings.activated.title, strings.activated.message)
+    void navigate({ to: '/login', replace: true })
   }
 
   const goToSignIn = () => navigate({ to: '/login', replace: true })
@@ -98,11 +107,10 @@ export default function AcceptInvitationPage() {
     </div>
   )
 
-  if (view !== 'form') {
-    const { title, lead } = view === 'success' ? strings.success : strings.invalidLink
+  if (view === 'invalid') {
     return (
       <div className={styles.form}>
-        {header(title, lead, true)}
+        {header(strings.invalidLink.title, strings.invalidLink.lead, true)}
         <Button fullWidth onClick={goToSignIn}>
           {strings.signIn}
         </Button>

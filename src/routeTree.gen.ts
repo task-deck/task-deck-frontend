@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as AppSplatRouteImport } from './routes/_app/$'
+import { Route as AppAuditRouteImport } from './routes/_app/audit'
 import { Route as AppOverviewRouteImport } from './routes/_app/overview'
 import { Route as AppUsersRouteImport } from './routes/_app/users'
 import { Route as PublicAcceptInvitationRouteImport } from './routes/_public/accept-invitation'
@@ -34,6 +35,11 @@ const PublicRouteRoute = PublicRouteRouteImport.update({
 const AppSplatRoute = AppSplatRouteImport.update({
   id: '/$',
   path: '/$',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppAuditRoute = AppAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppOverviewRoute = AppOverviewRouteImport.update({
@@ -60,6 +66,7 @@ const PublicLoginRoute = PublicLoginRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof AppSplatRoute
+  '/audit': typeof AppAuditRoute
   '/overview': typeof AppOverviewRoute
   '/users': typeof AppUsersRoute
   '/accept-invitation': typeof PublicAcceptInvitationRoute
@@ -68,6 +75,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof AppSplatRoute
+  '/audit': typeof AppAuditRoute
   '/overview': typeof AppOverviewRoute
   '/users': typeof AppUsersRoute
   '/accept-invitation': typeof PublicAcceptInvitationRoute
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteRouteWithChildren
   '/_public': typeof PublicRouteRouteWithChildren
   '/_app/$': typeof AppSplatRoute
+  '/_app/audit': typeof AppAuditRoute
   '/_app/overview': typeof AppOverviewRoute
   '/_app/users': typeof AppUsersRoute
   '/_public/accept-invitation': typeof PublicAcceptInvitationRoute
@@ -87,15 +96,29 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/$' | '/overview' | '/users' | '/accept-invitation' | '/login'
+    | '/'
+    | '/$'
+    | '/audit'
+    | '/overview'
+    | '/users'
+    | '/accept-invitation'
+    | '/login'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/overview' | '/users' | '/accept-invitation' | '/login'
+  to:
+    | '/'
+    | '/$'
+    | '/audit'
+    | '/overview'
+    | '/users'
+    | '/accept-invitation'
+    | '/login'
   id:
     | '__root__'
     | '/'
     | '/_app'
     | '/_public'
     | '/_app/$'
+    | '/_app/audit'
     | '/_app/overview'
     | '/_app/users'
     | '/_public/accept-invitation'
@@ -138,6 +161,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSplatRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/audit': {
+      id: '/_app/audit'
+      path: '/audit'
+      fullPath: '/audit'
+      preLoaderRoute: typeof AppAuditRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/overview': {
       id: '/_app/overview'
       path: '/overview'
@@ -171,12 +201,14 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteRouteChildren {
   AppSplatRoute: typeof AppSplatRoute
+  AppAuditRoute: typeof AppAuditRoute
   AppOverviewRoute: typeof AppOverviewRoute
   AppUsersRoute: typeof AppUsersRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppSplatRoute: AppSplatRoute,
+  AppAuditRoute: AppAuditRoute,
   AppOverviewRoute: AppOverviewRoute,
   AppUsersRoute: AppUsersRoute,
 }

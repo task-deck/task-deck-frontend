@@ -12,8 +12,8 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import AppHeader from '@/components/AppHeader'
 import LeftNav from '@/components/LeftNav'
+import { signOut } from '@/app/session'
 import { workspace } from '@/constants/strings'
-import { logout as logoutRequest } from '@/features/auth/api/authApi'
 import { useBreakpointUp } from '@/hooks/useMediaQuery'
 import { useAuthStore } from '@/store/auth'
 import { useThemeStore } from '@/store/theme'
@@ -28,7 +28,6 @@ export default function AppShell() {
   const userName = useAuthStore((state) => state.user?.displayName) ?? ''
   const userRole = useAuthStore((state) => state.user?.roleLabel)
   const modules = useAuthStore((state) => state.modules)
-  const logout = useAuthStore((state) => state.logout)
   // Memoised so LeftNav's memo can skip re-renders.
   const navItems = useMemo(() => getNavItems(modules), [modules])
   const themeMode = useThemeStore((state) => state.mode)
@@ -46,12 +45,8 @@ export default function AppShell() {
     menuButtonRef.current?.focus()
   }, [])
 
-  // Sign out right away: the API call revokes the refresh token and clears the cookies
-  // in the background. If it fails the local session is gone anyway, and the API
-  // still rejects the refresh token once it expires.
   const handleLogout = () => {
-    logoutRequest().catch(() => {})
-    logout()
+    signOut()
     navigate({ to: '/login' })
   }
 
