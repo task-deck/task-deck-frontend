@@ -10,8 +10,19 @@
  */
 
 import { ApiError } from '@/api/client'
-import { getCurrentUser } from '@/features/auth/api/authApi'
+import { getCurrentUser, logout as logoutRequest } from '@/features/auth/api/authApi'
 import { useAuthStore } from '@/store/auth'
+
+/**
+ * Signs out right away: the local session (and everything cached for it) is
+ * cleared now, while the API call revokes the refresh token and clears the
+ * cookies in the background. If that call fails the local session is gone
+ * anyway, and the API still rejects the refresh token once it expires.
+ */
+export const signOut = () => {
+  logoutRequest().catch(() => {})
+  useAuthStore.getState().logout()
+}
 
 let check: Promise<void> | null = null
 let checked = false

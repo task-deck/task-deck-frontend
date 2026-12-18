@@ -31,6 +31,8 @@ interface SessionResponse {
     role: string
     role_label: string
     scope: string
+    /** "local" or "utc". */
+    timezone_display?: string
   }
   modules: ModuleResponse[]
 }
@@ -66,6 +68,8 @@ const toSession = ({ user, modules }: SessionResponse): AuthSession => ({
     role: user.role,
     roleLabel: user.role_label,
     scope: user.scope,
+    // Anything but "utc" (missing, unknown) shows browser time, the API's default.
+    timezoneDisplay: user.timezone_display === 'utc' ? 'utc' : 'local',
   },
   modules: toModules(modules ?? []),
 })
@@ -89,22 +93,11 @@ export interface AcceptInvitationInput {
 /** Path of the accept-invitation endpoint. Signed out, so never refreshed (see api/client). */
 export const ACCEPT_INVITATION_PATH = '/auth/accept-invitation'
 
-const MOCK_LATENCY_MS = 350
-
 /**
- * Sets the invited user's password and makes them active. Does not sign them in.
- * Expected errors: 400 / 404 / 410 link invalid, used or expired; 422 password rejected.
- *
- * TODO(backend): no endpoint yet. Mocked: waits briefly and succeeds without
- * saving anything. When it exists, replace the body with
- * `apiRequest<void>(ACCEPT_INVITATION_PATH, { method: 'POST', body: { token, password } })`;
- * the signature, and so the page, stay the same.
+ * Sets the invited user's password, makes them active and consumes the token
+ * (204, empty body). Does not sign them in: they sign in afterward via /auth/login.
+ * Errors: 400 token invalid, expired or already used; 422 password too short or
+ * a field missing (per-field messages in `ApiError.fieldErrors`).
  */
-export const acceptInvitation = async ({
-  token,
-  password,
-}: AcceptInvitationInput): Promise<void> => {
-  void token
-  void password
-  await new Promise((resolve) => setTimeout(resolve, MOCK_LATENCY_MS))
-}
+export const acceptInvitation = ({ token, password }: AcceptInvitationInput): Promise<void> =>
+  apiRequest<void>(ACCEPT_INVITATION_PATH, { method: 'POST', body: { token, password } })

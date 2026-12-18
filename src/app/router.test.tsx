@@ -46,6 +46,7 @@ const session: AuthSession = {
     role: 'employee',
     roleLabel: 'Business User',
     scope: 'personal',
+    timezoneDisplay: 'local',
   },
   modules: employeeModules,
 }
@@ -60,6 +61,7 @@ const sessionResponse = (modules: readonly AppModule[] = session.modules) => ({
     role: session.user.role,
     role_label: session.user.roleLabel,
     scope: session.user.scope,
+    timezone_display: session.user.timezoneDisplay,
   },
   modules,
 })
